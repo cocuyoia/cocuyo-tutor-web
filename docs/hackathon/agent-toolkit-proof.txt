@@ -1,0 +1,12 @@
+# Captured 2026-12-11 with: aws agent-toolkit list-installed-skills
+# The home folder in "path" is shown as ~.
+{
+    "skills": [
+        {
+            "agent": "Claude Code",
+            "name": "aws-amplify",
+            "path": "~/.claude/skills/aws-amplify/SKILL.md"
+        }
+    ]
+}
+

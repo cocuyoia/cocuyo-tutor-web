@@ -1,0 +1,104 @@
+/*
+ * Tokens de Cocuyo, tema noche. Los valores son copia exacta de
+ * cocuyo-app/design/cocuyo-tokens.css (generado desde design/tokens.json),
+ * que DESIGN.md señala como la única fuente. Si un valor cambia allá, se
+ * copia aquí; este archivo no define valores propios.
+ * Las familias --cocuyo-familia-texto y --cocuyo-familia-titulos las pone
+ * next/font en <html> (app/layout.tsx).
+ */
+:root {
+  --cocuyo-chispa-ice: #fff4db;
+  --cocuyo-chispa-light: #ffc95c;
+  --cocuyo-chispa-base: #ffb627;
+  --cocuyo-chispa-dark: #7a4a00;
+  --cocuyo-guayaba-base: #ff5c7a;
+  --cocuyo-luz-base: #d9f45b;
+  --cocuyo-luz-medium: #6e8a00;
+  --cocuyo-luz-labio: var(--cocuyo-luz-medium);
+  --cocuyo-texto-boton-tamano: 16px;
+  --cocuyo-texto-boton-peso: 700;
+  --cocuyo-texto-cuerpo-tamano: 18px;
+  --cocuyo-texto-cuerpo-peso: 400;
+  --cocuyo-texto-etiqueta-tamano: 14px;
+  --cocuyo-texto-etiqueta-peso: 700;
+  --cocuyo-texto-titulo-pantalla-tamano: 26px;
+  --cocuyo-texto-titulo-pantalla-peso: 700;
+  --cocuyo-texto-titulo-seccion-tamano: 22px;
+  --cocuyo-texto-titulo-seccion-peso: 700;
+  --cocuyo-texto-titulo-tarjeta-tamano: 20px;
+  --cocuyo-texto-titulo-tarjeta-peso: 700;
+  --cocuyo-radio-chico: 8px;
+  --cocuyo-radio-medio: 16px;
+  --cocuyo-radio-grande: 24px;
+  --cocuyo-radio-pildora: 999px;
+  --cocuyo-espacio-e1: 4px;
+  --cocuyo-espacio-e2: 8px;
+  --cocuyo-espacio-e3: 12px;
+  --cocuyo-espacio-e4: 16px;
+  --cocuyo-espacio-e6: 24px;
+  --cocuyo-espacio-e8: 32px;
+  --cocuyo-espacio-e12: 48px;
+  --cocuyo-labio-alto: 4px;
+  --cocuyo-labio-desplazamiento: 4px;
+  /* Tema noche: el tema por defecto de Cocuyo. */
+  --cocuyo-fondo: #0d1726;
+  --cocuyo-superficie: #192231;
+  --cocuyo-superficie-alta: #26354d;
+  --cocuyo-separador: #2a3a55;
+  --cocuyo-secundario: #b9c6d8;
+  --cocuyo-principal: #f7f3ea;
+  --cocuyo-luz-relleno: var(--cocuyo-luz-base);
+  --cocuyo-luz-sobre-relleno: #0d1726;
+  --cocuyo-guayaba-relleno: var(--cocuyo-guayaba-base);
+  --cocuyo-error-relleno: var(--cocuyo-guayaba-relleno);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100dvh;
+  color: var(--cocuyo-principal);
+  background: var(--cocuyo-fondo);
+  font-family: var(--cocuyo-familia-texto), sans-serif;
+  font-size: var(--cocuyo-texto-cuerpo-tamano);
+  font-weight: var(--cocuyo-texto-cuerpo-peso);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--cocuyo-familia-titulos), sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* El anillo de foco de cocuyo-app: 2 px del color del texto principal. */
+:focus-visible {
+  outline: 2px solid var(--cocuyo-principal);
+  outline-offset: 2px;
+}

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Blocks pushes to main and runs lint, types and tests before any push.
+set -e
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: push to main is blocked. Push to development." >&2
+    exit 1
+  fi
+done
+
+npx eslint .
+npx next typegen >/dev/null
+npx tsc --noEmit
+npx vitest run
+python3 -m unittest discover nube

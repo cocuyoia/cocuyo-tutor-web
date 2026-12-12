@@ -1,0 +1,9 @@
+# Paths that always need the owner's review. See REVIEW.md.
+/migrations/          @rojasjuniore
+/lib/profesor/        @rojasjuniore
+/lib/modelo/          @rojasjuniore
+/next.config.ts       @rojasjuniore
+/amplify.jsonc        @rojasjuniore
+/.github/             @rojasjuniore
+/.githooks/           @rojasjuniore
+/REVIEW.md            @rojasjuniore

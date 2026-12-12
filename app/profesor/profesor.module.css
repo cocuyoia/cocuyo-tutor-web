@@ -1,0 +1,149 @@
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e6);
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e2);
+}
+
+/* El borde de campo es el color secundario: el separador no llega a 3:1. */
+.campo {
+  min-height: 56px;
+  padding: var(--cocuyo-espacio-e3) var(--cocuyo-espacio-e4);
+  border: 2px solid var(--cocuyo-secundario);
+  border-radius: var(--cocuyo-radio-medio);
+  background: var(--cocuyo-superficie);
+}
+
+.codigo {
+  font-family: var(--cocuyo-familia-titulos), sans-serif;
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--cocuyo-luz-base);
+}
+
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e4);
+}
+
+.subtitulo {
+  font-family: var(--cocuyo-familia-titulos), sans-serif;
+  font-size: var(--cocuyo-texto-titulo-tarjeta-tamano);
+  font-weight: 700;
+}
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--cocuyo-espacio-e4);
+}
+
+.motores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e4);
+}
+
+.motor {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--cocuyo-espacio-e2) var(--cocuyo-espacio-e3);
+}
+
+/* Barras de cocuyo-app: píldora sobre el fondo; la cifra va escrita al lado. */
+.barra {
+  grid-column: 1 / -1;
+  height: var(--cocuyo-espacio-e3);
+  border-radius: var(--cocuyo-radio-chico);
+  background: var(--cocuyo-fondo);
+  overflow: hidden;
+}
+
+.rellenoLocal,
+.rellenoNube {
+  height: 100%;
+  border-radius: var(--cocuyo-radio-chico);
+}
+
+.rellenoLocal {
+  background: var(--cocuyo-luz-base);
+}
+
+.rellenoNube {
+  background: var(--cocuyo-chispa-base);
+}
+
+/* P3: el panel ocupa hasta 1120px; los formularios quedan en la columna de 560px. */
+.pantalla {
+  width: 100%;
+  max-width: 1120px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--cocuyo-espacio-e8) var(--cocuyo-espacio-e6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e8);
+}
+
+.columna {
+  width: 100%;
+  max-width: 512px;
+  margin-inline: auto;
+}
+
+.insignia {
+  padding: var(--cocuyo-espacio-e1) var(--cocuyo-espacio-e3);
+  border-radius: var(--cocuyo-radio-pildora);
+  background: var(--cocuyo-superficie-alta);
+  font-size: var(--cocuyo-texto-etiqueta-tamano);
+  font-weight: var(--cocuyo-texto-etiqueta-peso);
+}
+
+/* El botón base ocupa todo el ancho; en el panel ancho los botones miden su texto. */
+button.salir,
+button.botonCorto {
+  width: auto;
+  padding-inline: var(--cocuyo-espacio-e6);
+}
+
+.salir {
+  margin-left: auto;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e8);
+}
+
+.selector {
+  max-width: 512px;
+}
+
+.tarjetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cocuyo-espacio-e6);
+}
+
+.tarjetas > * {
+  flex: 1 1 320px;
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--cocuyo-espacio-e2) var(--cocuyo-espacio-e4);
+}
+
+.botonCorto {
+  align-self: flex-start;
+}

@@ -1,0 +1,300 @@
+.pantalla {
+  width: 100%;
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--cocuyo-espacio-e8) var(--cocuyo-espacio-e6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e8);
+}
+
+.contenido {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e8);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cocuyo-espacio-e3);
+}
+
+.logo {
+  display: block;
+  width: auto;
+  height: 32px;
+}
+
+.titular {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e3);
+}
+
+.titulo {
+  font-size: var(--cocuyo-texto-titulo-pantalla-tamano);
+  font-weight: var(--cocuyo-texto-titulo-pantalla-peso);
+}
+
+.secundario {
+  color: var(--cocuyo-secundario);
+}
+
+.destacado {
+  color: var(--cocuyo-principal);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e4);
+}
+
+/* Tarjeta que se toca: el borde usa el color de borde de campo para medir
+   3:1 o más contra el fondo; el labio va en el borde inferior. */
+.opcion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e2);
+  width: 100%;
+  padding: var(--cocuyo-espacio-e6);
+  border: 2px solid var(--cocuyo-secundario);
+  border-bottom-width: calc(2px + var(--cocuyo-labio-alto));
+  border-radius: var(--cocuyo-radio-grande);
+  background: var(--cocuyo-superficie);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.opcion:active {
+  transform: translateY(var(--cocuyo-labio-desplazamiento));
+  border-bottom-width: 2px;
+  margin-bottom: var(--cocuyo-labio-alto);
+}
+
+.opcionTitulo {
+  font-family: var(--cocuyo-familia-titulos), sans-serif;
+  font-size: var(--cocuyo-texto-titulo-tarjeta-tamano);
+  font-weight: var(--cocuyo-texto-titulo-tarjeta-peso);
+  letter-spacing: -0.02em;
+  color: var(--cocuyo-luz-base);
+}
+
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--cocuyo-espacio-e3) var(--cocuyo-espacio-e4);
+  border-radius: var(--cocuyo-radio-medio);
+  font-family: var(--cocuyo-familia-titulos), sans-serif;
+  font-size: var(--cocuyo-texto-boton-tamano);
+  font-weight: var(--cocuyo-texto-boton-peso);
+  text-align: center;
+  cursor: pointer;
+}
+
+.boton:active:not(:disabled) {
+  transform: translateY(var(--cocuyo-labio-desplazamiento));
+  border-bottom-width: 0;
+  margin-bottom: var(--cocuyo-labio-alto);
+}
+
+.principal {
+  border: 0;
+  border-bottom: var(--cocuyo-labio-alto) solid var(--cocuyo-luz-labio);
+  background: var(--cocuyo-luz-relleno);
+  color: var(--cocuyo-luz-sobre-relleno);
+}
+
+.secundarioBoton {
+  border: 2px solid var(--cocuyo-secundario);
+  border-bottom-width: calc(2px + var(--cocuyo-labio-alto));
+  background: var(--cocuyo-superficie-alta);
+  color: var(--cocuyo-principal);
+}
+
+.secundarioBoton:active:not(:disabled) {
+  border-bottom-width: 2px;
+}
+
+.boton:disabled {
+  cursor: not-allowed;
+  border-bottom-color: var(--cocuyo-separador);
+  background: var(--cocuyo-superficie-alta);
+  color: var(--cocuyo-secundario);
+}
+
+.acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e4);
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e3);
+  padding: var(--cocuyo-espacio-e6);
+  border-radius: var(--cocuyo-radio-grande);
+  background: var(--cocuyo-superficie);
+}
+
+.cifras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--cocuyo-espacio-e2);
+}
+
+.porcentaje {
+  font-family: var(--cocuyo-familia-titulos), sans-serif;
+  font-size: var(--cocuyo-texto-titulo-pantalla-tamano);
+  font-weight: 700;
+  color: var(--cocuyo-luz-base);
+}
+
+.etiqueta {
+  font-size: var(--cocuyo-texto-etiqueta-tamano);
+  font-weight: var(--cocuyo-texto-etiqueta-peso);
+}
+
+/* BarraProgreso de cocuyo-app: píldora sin contorno; la luz solo rellena. */
+.barra {
+  height: var(--cocuyo-espacio-e3);
+  border-radius: var(--cocuyo-radio-pildora);
+  background: var(--cocuyo-superficie-alta);
+  overflow: hidden;
+}
+
+.relleno {
+  height: 100%;
+  border-radius: var(--cocuyo-radio-pildora);
+  background: var(--cocuyo-luz-base);
+}
+
+.consejo {
+  margin-top: auto;
+  display: flex;
+  gap: var(--cocuyo-espacio-e3);
+  align-items: flex-start;
+  padding: var(--cocuyo-espacio-e4);
+  border-radius: var(--cocuyo-radio-medio);
+  background: var(--cocuyo-superficie);
+  color: var(--cocuyo-secundario);
+}
+
+.icono {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
+.iconoConsejo {
+  color: var(--cocuyo-chispa-base);
+}
+
+/* Aviso del tema noche: fondo Dark con texto Ice (regla 9 de cocuyo-app). */
+.aviso {
+  padding: var(--cocuyo-espacio-e3) var(--cocuyo-espacio-e4);
+  border-radius: var(--cocuyo-radio-medio);
+  background: var(--cocuyo-chispa-dark);
+  color: var(--cocuyo-chispa-ice);
+}
+
+.panelError {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e4);
+  padding: var(--cocuyo-espacio-e6);
+  border: 2px solid var(--cocuyo-error-relleno);
+  border-radius: var(--cocuyo-radio-grande);
+  background: var(--cocuyo-superficie);
+}
+
+.iconoError {
+  width: 40px;
+  height: 40px;
+  color: var(--cocuyo-error-relleno);
+}
+
+/* Zona para elegir el archivo: el input queda oculto a la vista pero sigue
+   en el orden del teclado; el anillo de foco lo pinta la etiqueta. */
+.zonaArchivo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cocuyo-espacio-e3);
+  padding: var(--cocuyo-espacio-e8) var(--cocuyo-espacio-e6);
+  border: 2px dashed var(--cocuyo-secundario);
+  border-radius: var(--cocuyo-radio-grande);
+  background: var(--cocuyo-superficie);
+  text-align: center;
+  cursor: pointer;
+}
+
+.zonaArchivo:focus-within {
+  outline: 2px solid var(--cocuyo-principal);
+  outline-offset: 2px;
+}
+
+.zonaArchivo input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.iconoArchivo {
+  width: 40px;
+  height: 40px;
+  color: var(--cocuyo-luz-base);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .relleno {
+    transition: width 350ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* Al reducir el movimiento, los controles no bajan al presionarlos. */
+@media (prefers-reduced-motion: reduce) {
+  .opcion:active,
+  .boton:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+.subtitulo {
+  font-family: var(--cocuyo-familia-titulos), sans-serif;
+  font-size: var(--cocuyo-texto-titulo-tarjeta-tamano);
+  font-weight: var(--cocuyo-texto-titulo-tarjeta-peso);
+  letter-spacing: -0.02em;
+}
+
+.pasos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e3);
+  padding-left: var(--cocuyo-espacio-e6);
+  color: var(--cocuyo-secundario);
+}
