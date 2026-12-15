@@ -21,6 +21,15 @@
   font-weight: var(--cocuyo-texto-etiqueta-peso);
 }
 
+form.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: stretch;
+  gap: var(--cocuyo-espacio-e2);
+  padding: var(--cocuyo-espacio-e3);
+  border-radius: var(--cocuyo-radio-medio);
+}
+
 .conversacion {
   list-style: none;
   display: flex;
@@ -55,20 +64,24 @@
   color: var(--cocuyo-luz-sobre-relleno);
 }
 
-.enCurso {
-  display: flex;
-  flex-direction: column;
+.compositor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--cocuyo-espacio-e3);
+  margin-top: auto;
 }
 
 .formulario {
-  margin-top: auto;
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: var(--cocuyo-espacio-e2);
 }
 
 .fila {
   display: flex;
+  min-width: 0;
   gap: var(--cocuyo-espacio-e3);
   align-items: flex-end;
 }
@@ -76,6 +89,7 @@
 /* El borde de campo es el color secundario: el separador no llega a 3:1. */
 .campo {
   flex: 1;
+  min-width: 0;
   min-height: 56px;
   padding: var(--cocuyo-espacio-e3) var(--cocuyo-espacio-e4);
   border: 2px solid var(--cocuyo-secundario);
@@ -150,4 +164,151 @@
   font-family: var(--cocuyo-familia-titulos), sans-serif;
   font-size: var(--cocuyo-texto-titulo-tarjeta-tamano);
   font-weight: 700;
+}
+
+.estadoLocal {
+  display: grid;
+  gap: var(--cocuyo-espacio-e1);
+}
+
+.listo {
+  color: var(--cocuyo-luz-base);
+  font-weight: 700;
+}
+
+.curriculo {
+  min-width: 0;
+  border-block-end: 1px solid var(--cocuyo-separador);
+  font-size: var(--cocuyo-texto-boton-tamano);
+}
+
+.resumenCurriculo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--cocuyo-espacio-e2);
+  min-height: 44px;
+  padding-block: var(--cocuyo-espacio-e2);
+  border-radius: var(--cocuyo-radio-chico);
+  cursor: pointer;
+  list-style: none;
+}
+
+.resumenCurriculo::-webkit-details-marker {
+  display: none;
+}
+
+.resumenCurriculo:hover strong {
+  text-decoration: underline;
+  text-underline-offset: var(--cocuyo-espacio-e1);
+}
+
+.iconoCurriculo {
+  width: 24px;
+  height: 24px;
+}
+
+.chevronCurriculo,
+.notaCurriculo {
+  color: var(--cocuyo-secundario);
+}
+
+.curriculo[open] .chevronCurriculo {
+  transform: rotate(180deg);
+}
+
+.contextoResumen {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.lineaCurriculo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--cocuyo-espacio-e2);
+  align-items: baseline;
+}
+
+.notaCurriculo,
+.temaResumen,
+.campoCurriculo label {
+  font-size: var(--cocuyo-texto-etiqueta-tamano);
+}
+
+.temaResumen {
+  color: var(--cocuyo-secundario);
+}
+
+.controlesCurriculo {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--cocuyo-espacio-e3);
+  margin-block: var(--cocuyo-espacio-e3);
+}
+
+.campoCurriculo {
+  display: grid;
+  gap: var(--cocuyo-espacio-e1);
+  min-width: 0;
+}
+
+.campoCurriculo label {
+  font-weight: var(--cocuyo-texto-etiqueta-peso);
+}
+
+.campoCurriculo select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: var(--cocuyo-espacio-e2);
+  border: 1px solid var(--cocuyo-secundario);
+  border-radius: var(--cocuyo-radio-chico);
+  background: var(--cocuyo-superficie);
+  color: var(--cocuyo-principal);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.campoCurriculo select:disabled,
+.limpiarCurriculo:disabled {
+  opacity: 0.75;
+}
+
+.accionesCurriculo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--cocuyo-espacio-e2);
+  margin-block-end: var(--cocuyo-espacio-e3);
+}
+
+.cerrarCurriculo,
+.limpiarCurriculo {
+  min-height: 44px;
+  padding-inline: var(--cocuyo-espacio-e3);
+  border: 0;
+  border-radius: var(--cocuyo-radio-chico);
+  font-weight: var(--cocuyo-texto-boton-peso);
+}
+
+.cerrarCurriculo {
+  background: var(--cocuyo-superficie-alta);
+  cursor: pointer;
+}
+
+.limpiarCurriculo {
+  background: transparent;
+  color: var(--cocuyo-secundario);
+  text-decoration: underline;
+  text-underline-offset: var(--cocuyo-espacio-e1);
+  cursor: pointer;
+}
+
+.limpiarCurriculo:disabled {
+  cursor: not-allowed;
+}
+
+.campoTema {
+  grid-column: 1 / -1;
 }

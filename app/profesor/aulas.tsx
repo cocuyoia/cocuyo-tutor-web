@@ -3,9 +3,11 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { backend } from "@/lib/profesor/cliente";
 import { NOMBRE_MAX, TEMA_MAX, validarNombre, validarTema } from "@/lib/profesor/panel";
+import { useIdioma } from "../_ui/idioma";
 import { Boton, Titular, estilos } from "../_ui/ui";
 import css from "./profesor.module.css";
 import UsoDeHoy from "./uso-de-hoy";
+import { PROFESOR } from "./textos";
 
 export type Aula = { id: string; codigo: string; nombre: string; tema_activo: string | null };
 
@@ -21,6 +23,7 @@ async function leerAulas(): Promise<Aula[] | null> {
 }
 
 export default function Aulas() {
+  const t = PROFESOR[useIdioma()];
   const [aulas, setAulas] = useState<Aula[] | null>(null);
   const [elegida, setElegida] = useState<string>(NUEVA);
   const [fallo, setFallo] = useState(false);
@@ -41,8 +44,8 @@ export default function Aulas() {
     return () => { vigente = false; };
   }, [pedido]);
 
-  if (fallo) return <p role="alert" className={css.columna}>No se pudieron leer tus aulas. Revisa internet y recarga la página.</p>;
-  if (aulas === null) return <p role="status" className={css.columna}>Cargando tus aulas…</p>;
+  if (fallo) return <p role="alert" className={css.columna}>{t.errorAulas}</p>;
+  if (aulas === null) return <p role="status" className={css.columna}>{t.cargandoAulas}</p>;
   const aula = aulas.find((a) => a.id === elegida);
   return (
     <div className={css.panel}>
@@ -55,20 +58,22 @@ export default function Aulas() {
 }
 
 function Selector({ aulas, elegida, alElegir }: { aulas: Aula[]; elegida: string; alElegir: (id: string) => void }) {
+  const t = PROFESOR[useIdioma()];
   const id = useId();
   return (
     <div className={`${css.grupo} ${css.selector}`}>
-      <label htmlFor={id} className={estilos.etiqueta}>Aula</label>
+      <label htmlFor={id} className={estilos.etiqueta}>{t.aula}</label>
       <select id={id} value={elegida} onChange={(e) => alElegir(e.target.value)} className={css.campo}>
         {aulas.map((a) => <option key={a.id} value={a.id}>{a.nombre} · {a.codigo}</option>)}
-        <option value={NUEVA}>Crear otra aula</option>
+        <option value={NUEVA}>{t.otraAula}</option>
       </select>
     </div>
   );
 }
 
 function CrearAula({ alCrear }: { alCrear: (id: string) => void }) {
-  const [fallo, setFallo] = useState<string | null>(null);
+  const t = PROFESOR[useIdioma()];
+  const [fallo, setFallo] = useState<"nombreInvalido" | "temaInvalido" | "errorCrear" | null>(null);
   const [enviando, setEnviando] = useState(false);
   const id = useId();
 
@@ -77,47 +82,48 @@ function CrearAula({ alCrear }: { alCrear: (id: string) => void }) {
     const datos = new FormData(evento.currentTarget);
     const nombre = validarNombre(String(datos.get("nombre")));
     const tema = validarTema(String(datos.get("tema")));
-    if (!nombre.ok) return setFallo(`Escribe un nombre de 1 a ${NOMBRE_MAX} caracteres.`);
-    if (!tema.ok) return setFallo(`El tema tiene ${TEMA_MAX} caracteres como máximo.`);
+    if (!nombre.ok) return setFallo("nombreInvalido");
+    if (!tema.ok) return setFallo("temaInvalido");
     setEnviando(true);
     const { data, error } = await backend().from("aula")
       .insert({ nombre: nombre.valor, tema_activo: tema.valor }).select("id").single();
     setEnviando(false);
     if (error) {
       console.error("No se pudo crear el aula", error);
-      return setFallo("No se pudo crear el aula. Prueba otra vez.");
+      return setFallo("errorCrear");
     }
     alCrear((data as { id: string }).id);
   }
 
   return (
     <form onSubmit={alEnviar} className={`${css.formulario} ${css.columna}`}>
-      <Titular titulo="Crea tu aula">
-        Cocuyo genera el código que usan tus alumnos.
+      <Titular titulo={t.aulaNueva}>
+        {t.generaCodigo}
       </Titular>
       <div className={css.grupo}>
-        <label htmlFor={`${id}-nombre`} className={estilos.etiqueta}>Nombre del aula</label>
+        <label htmlFor={`${id}-nombre`} className={estilos.etiqueta}>{t.nombreAula}</label>
         <input id={`${id}-nombre`} name="nombre" required maxLength={NOMBRE_MAX} autoComplete="off" className={css.campo} />
       </div>
       <div className={css.grupo}>
-        <label htmlFor={`${id}-tema`} className={estilos.etiqueta}>Tema para empezar (opcional)</label>
+        <label htmlFor={`${id}-tema`} className={estilos.etiqueta}>{t.primerTema}</label>
         <input id={`${id}-tema`} name="tema" maxLength={TEMA_MAX} autoComplete="off" className={css.campo} />
       </div>
-      {fallo && <p role="alert">{fallo}</p>}
-      <Boton type="submit" disabled={enviando}>Crear el aula</Boton>
-      <p className={estilos.secundario}>Puedes cambiar el tema después, desde el panel.</p>
+      {fallo && <p role="alert">{t[fallo]}</p>}
+      <Boton type="submit" disabled={enviando}>{t.crearAula}</Boton>
+      <p className={estilos.secundario}>{t.cambiarTema}</p>
     </form>
   );
 }
 
 function PanelAula({ aula, alGuardar }: { aula: Aula; alGuardar: () => void }) {
+  const t = PROFESOR[useIdioma()];
   return (
     <>
       <div className={css.tarjetas}>
         <section className={estilos.tarjeta} aria-labelledby="codigo-aula">
-          <span className={estilos.etiqueta}>Código del aula {aula.nombre}</span>
+          <span className={estilos.etiqueta}>{t.codigo} · {aula.nombre}</span>
           <h1 id="codigo-aula" className={css.codigo}>{aula.codigo}</h1>
-          <p className={estilos.secundario}>Escribe este código en el tablero. Los alumnos entran con él, sin cuenta.</p>
+          <p className={estilos.secundario}>{t.compartirCodigo}</p>
           <CopiarCodigo codigo={aula.codigo} />
         </section>
         <TemaActivo aula={aula} alGuardar={alGuardar} />
@@ -128,54 +134,56 @@ function PanelAula({ aula, alGuardar }: { aula: Aula; alGuardar: () => void }) {
 }
 
 function CopiarCodigo({ codigo }: { codigo: string }) {
-  const [aviso, setAviso] = useState<string | null>(null);
+  const t = PROFESOR[useIdioma()];
+  const [aviso, setAviso] = useState<"codigoCopiado" | "errorCopiar" | null>(null);
 
   async function copiar() {
     try {
       await navigator.clipboard.writeText(codigo);
-      setAviso("Código copiado.");
+      setAviso("codigoCopiado");
     } catch (error) {
       console.error("No se pudo copiar el código", error);
-      setAviso("No se pudo copiar. Escribe el código a mano.");
+      setAviso("errorCopiar");
     }
   }
 
   return (
     <>
-      <Boton variante="secundario" onClick={copiar} className={css.botonCorto}>Copiar el código</Boton>
-      <p role="status" className={estilos.etiqueta}>{aviso}</p>
+      <Boton variante="secundario" onClick={copiar} className={css.botonCorto}>{t.copiarCodigo}</Boton>
+      <p role="status" className={estilos.etiqueta}>{aviso && t[aviso]}</p>
     </>
   );
 }
 
 function TemaActivo({ aula, alGuardar }: { aula: Aula; alGuardar: () => void }) {
+  const t = PROFESOR[useIdioma()];
   const [texto, setTexto] = useState(aula.tema_activo ?? "");
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<"temaInvalido" | "errorTema" | "temaGuardado" | null>(null);
   const id = useId();
 
   async function alEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const tema = validarTema(texto);
-    if (!tema.ok) return setAviso(`El tema tiene ${TEMA_MAX} caracteres como máximo.`);
+    if (!tema.ok) return setAviso("temaInvalido");
     const { error } = await backend().from("aula").update({ tema_activo: tema.valor }).eq("id", aula.id);
     if (error) {
       console.error("No se pudo guardar el tema", error);
-      return setAviso("No se pudo guardar el tema. Prueba otra vez.");
+      return setAviso("errorTema");
     }
-    setAviso("Tema guardado.");
+    setAviso("temaGuardado");
     alGuardar();
   }
 
   return (
     <form onSubmit={alEnviar} className={`${estilos.tarjeta} ${css.formulario}`}>
-      <label htmlFor={id} className={estilos.etiqueta}>Tema activo</label>
+      <label htmlFor={id} className={estilos.etiqueta}>{t.tema}</label>
       <input id={id} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={TEMA_MAX}
         autoComplete="off" className={css.campo} />
       <p className={estilos.secundario}>
-        Tus alumnos ven este tema en su pantalla. El cambio les llega cuando su equipo tiene internet.
+        {t.temaAyuda}
       </p>
-      <Boton type="submit" className={css.botonCorto}>Guardar el tema</Boton>
-      {aviso && <p role="status">{aviso}</p>}
+      <Boton type="submit" className={css.botonCorto}>{t.guardarTema}</Boton>
+      {aviso && <p role="status">{t[aviso]}</p>}
     </form>
   );
 }

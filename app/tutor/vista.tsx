@@ -1,25 +1,28 @@
 "use client";
 
 import type { Wllama } from "@wllama/wllama";
-import { useId, useSyncExternalStore, type ChangeEvent, type ReactNode } from "react";
-import { tipoArchivoAceptado } from "@/lib/modelo/archivo-local";
+import type { ReactNode } from "react";
 import { MODELO_ESPERADO, NOMBRE_MODELO } from "@/lib/modelo/esperado";
-import { Boton, Consejo, Opcion, Progreso, Titular, estilos, formatoGb, formatoTamaño } from "../_ui/ui";
+import { useIdioma } from "../_ui/idioma";
+import { Boton, Consejo, Progreso, Titular, estilos, formatoGb } from "../_ui/ui";
 import Chat from "./chat";
+import type { AvisoLocal } from "./estado-local";
+import { PREPARAR } from "./textos";
+import Preparar, { SelectorArchivo } from "./preparar";
+import estilo from "./preparar.module.css";
 
 export type ClaseError = "archivo" | "espacio" | "general";
 
 export type Estado =
   | { tipo: "comprobando" }
   | { tipo: "sin-modelo"; guardado: number }
-  | { tipo: "elegir-archivo" }
   | { tipo: "descargando"; bytes: number }
   | { tipo: "verificando" }
   | { tipo: "comprobando-archivo" }
   | { tipo: "copiando"; bytes: number }
   | { tipo: "cargando" }
-  | { tipo: "listo"; wllama: Wllama; prompt: string; cargaS: number; aviso: string | null }
-  | { tipo: "error"; clase: ClaseError; mensaje: string };
+  | { tipo: "listo"; wllama: Wllama; prompt: string; cargaS: number; aviso: AvisoLocal }
+  | { tipo: "error"; clase: ClaseError; mensaje: string; codigo?: "nombre_distinto" };
 
 type PropsVista = {
   estado: Estado;
@@ -27,7 +30,6 @@ type PropsVista = {
   alElegirArchivo: (archivo: File) => void;
   alPausar: () => void;
   alReintentar: () => void;
-  alIrAArchivo: () => void;
 };
 
 const TOTAL = MODELO_ESPERADO.tamaño;
@@ -43,151 +45,101 @@ function Espera({ titulo, texto }: { titulo: string; texto: string }) {
 
 export default function Vista(props: PropsVista) {
   const { estado } = props;
+  const t = PREPARAR[useIdioma()];
   switch (estado.tipo) {
     case "comprobando":
-      return <Espera titulo="Preparamos a tu tutor" texto="Comprobando si el tutor ya está en este navegador…" />;
+      return <Espera titulo={t.preparando} texto={t.comprobando} />;
     case "sin-modelo":
-      return <Preparar guardado={estado.guardado} alDescargar={props.alDescargar} alIrAArchivo={props.alIrAArchivo} />;
-    case "elegir-archivo":
-      return <Archivo alElegir={props.alElegirArchivo} alVolver={props.alReintentar} />;
+      return <Preparar guardado={estado.guardado} total={TOTAL} alDescargar={props.alDescargar} alElegir={props.alElegirArchivo} />;
     case "descargando":
       return <Descarga bytes={estado.bytes} alPausar={props.alPausar} />;
     case "verificando":
       return (
-        <Espera titulo="Preparamos a tu tutor" texto="Comprobando que el archivo descargado está completo y sin cambios…" />
+        <Espera titulo={t.preparando} texto={t.verificando} />
       );
     case "comprobando-archivo":
-      return <Espera titulo="Revisando el archivo" texto="Comprobando el archivo…" />;
+      return <Espera titulo={t.revisando} texto={t.comprobandoArchivo} />;
     case "copiando":
       return <Copia bytes={estado.bytes} />;
     case "cargando":
-      return <Espera titulo="Preparamos a tu tutor" texto="Cargando el tutor en la memoria…" />;
+      return <Espera titulo={t.preparando} texto={t.cargando} />;
     case "listo":
       return <Chat wllama={estado.wllama} prompt={estado.prompt} cargaS={estado.cargaS} aviso={estado.aviso} />;
     case "error":
-      return <PantallaError clase={estado.clase} mensaje={estado.mensaje} {...props} />;
+      return <PantallaError estado={estado} alElegirArchivo={props.alElegirArchivo} alReintentar={props.alReintentar} />;
   }
 }
 
-type PropsPreparar = { guardado: number; alDescargar: () => void; alIrAArchivo: () => void };
-
-function Preparar({ guardado, alDescargar, alIrAArchivo }: PropsPreparar) {
-  return (
-    <>
-      <Titular titulo="¿Cómo preparamos a tu tutor?">
-        El tutor se guarda en este equipo. Después funciona sin internet.
-      </Titular>
-      <div className={estilos.lista}>
-        <Opcion titulo="Descargar el tutor" alTocar={alDescargar}>
-          {formatoGb(TOTAL)}. Se hace una sola vez. Usa Wi-Fi.
-          {guardado > 0 && ` Ya hay ${formatoTamaño(guardado)} guardados: la descarga sigue desde ahí.`}
-        </Opcion>
-        <Opcion titulo="Cargar el tutor desde un archivo" alTocar={alIrAArchivo}>
-          Tu profesor te pasa el archivo por USB o Quick Share. No necesitas internet.
-        </Opcion>
-      </div>
-    </>
-  );
-}
-
 function Descarga({ bytes, alPausar }: { bytes: number; alPausar: () => void }) {
+  const idioma = useIdioma();
+  const t = PREPARAR[idioma];
   return (
     <>
-      <Titular titulo="Preparamos a tu tutor">El tutor se guarda en este equipo. La descarga se hace una sola vez.</Titular>
-      <Progreso id="progreso-descarga" etiqueta="Descarga del tutor" bytes={bytes} total={TOTAL}>
-        <p className={estilos.secundario}>Si la conexión se corta, la descarga sigue donde quedó.</p>
+      <Titular titulo={t.preparando}>{t.descargaIntro}</Titular>
+      <Progreso id="progreso-descarga" etiqueta={t.descargaTutor} idioma={idioma} bytes={bytes} total={TOTAL}>
+        <p className={estilos.secundario}>{t.corte}</p>
       </Progreso>
-      <Boton variante="secundario" onClick={alPausar}>Pausar la descarga</Boton>
-      <Consejo>Usa Wi-Fi para la descarga. Después, el tutor funciona sin internet.</Consejo>
+      <Boton variante="secundario" onClick={alPausar}>{t.pausar}</Boton>
+      <Consejo>{t.redConsejo}</Consejo>
     </>
   );
 }
 
 function Copia({ bytes }: { bytes: number }) {
+  const idioma = useIdioma();
+  const t = PREPARAR[idioma];
   return (
     <>
-      <Titular titulo="Guardando el tutor en este equipo">El archivo está bien. Lo guardamos para la próxima vez.</Titular>
-      <Progreso id="progreso-copia" etiqueta="Copia del tutor" bytes={bytes} total={TOTAL} />
+      <Titular titulo={t.guardando}>{t.comprueba}</Titular>
+      <Progreso id="progreso-copia" etiqueta={t.copia} idioma={idioma} bytes={bytes} total={TOTAL} />
     </>
   );
 }
 
-const sinSuscripcion = () => () => {};
+type PropsError = Pick<PropsVista, "alElegirArchivo" | "alReintentar"> & {
+  estado: Extract<Estado, { tipo: "error" }>;
+};
 
-function Archivo({ alElegir, alVolver }: { alElegir: (archivo: File) => void; alVolver: () => void }) {
-  const id = useId();
-  const aceptado = useSyncExternalStore(
-    sinSuscripcion,
-    () => tipoArchivoAceptado(navigator.userAgent),
-    () => undefined,
-  );
-  const alCambiar = (evento: ChangeEvent<HTMLInputElement>) => {
-    const archivo = evento.target.files?.[0];
-    if (archivo) alElegir(archivo);
-  };
-  return (
-    <>
-      <Titular titulo="Carga el tutor desde un archivo">
-        Busca el archivo <span className={estilos.destacado}>{NOMBRE_MODELO}</span> en tu memoria USB o en Descargas.
-      </Titular>
-      <label htmlFor={id} className={estilos.zonaArchivo}>
-        <IconoArchivo />
-        <span className={estilos.opcionTitulo}>Cargar el tutor desde un archivo</span>
-        <span className={estilos.secundario}>Elegir el archivo</span>
-        <input id={id} type="file" accept={aceptado} onChange={alCambiar} />
-      </label>
-      <Boton variante="secundario" onClick={alVolver}>Volver</Boton>
-      <Consejo>Si este navegador no guarda el archivo, te lo pedimos otra vez la próxima vez.</Consejo>
-    </>
-  );
-}
-
-function IconoArchivo() {
-  return (
-    <svg aria-hidden="true" className={estilos.iconoArchivo} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-      <path d="M14 3v5h5" />
-      <path d="M12 12v6" />
-      <path d="m9 15 3-3 3 3" />
-    </svg>
-  );
-}
-
-type PropsError = PropsVista & { clase: ClaseError; mensaje: string };
-
-function PantallaError({ clase, mensaje, alReintentar, alDescargar, alIrAArchivo }: PropsError) {
+function PantallaError({ estado, alReintentar, alElegirArchivo }: PropsError) {
+  const idioma = useIdioma();
+  const t = PREPARAR[idioma];
+  const { clase, mensaje, codigo } = estado;
   if (clase === "archivo") {
+    const nombreDistinto = codigo === "nombre_distinto";
     return (
       <>
-        <PanelError titulo="Este archivo no es el tutor de Cocuyo" mensaje={mensaje}>
-          El archivo está incompleto o es otro. No lo cargamos para cuidar tu equipo.
+        <PanelError
+          titulo={nombreDistinto ? t.nombreDistinto : t.archivoInvalido}
+          mensaje={mensaje}
+        >
+          {nombreDistinto ? (
+            <>
+              {t.nombreEsperado}
+              <strong className={estilo.nombre}>{NOMBRE_MODELO}</strong>
+              {t.duplicado}
+            </>
+          ) : t.copiaCompleta}
         </PanelError>
-        <div className={estilos.acciones}>
-          <Boton onClick={alIrAArchivo}>Elegir otro archivo</Boton>
-          <Boton variante="secundario" onClick={alDescargar}>Descargar el tutor</Boton>
-        </div>
-        <Consejo>
-          Pide a tu profesor el archivo {NOMBRE_MODELO} de {formatoGb(TOTAL)}.
-        </Consejo>
+        <SelectorArchivo alElegir={alElegirArchivo}>{t.otroArchivo}</SelectorArchivo>
+        <Boton variante="secundario" onClick={alReintentar}>{t.inicio}</Boton>
       </>
     );
   }
   if (clase === "espacio") {
     return (
       <>
-        <PanelError titulo="No hay espacio para guardar el tutor" mensaje={mensaje}>
-          El tutor necesita {formatoGb(TOTAL)} libres en este equipo.
+        <PanelError titulo={t.espacio} mensaje={mensaje}>
+          {t.espacioNecesario} · {formatoGb(TOTAL, idioma)}
         </PanelError>
-        <Boton onClick={alReintentar}>Volver</Boton>
-        <Consejo>Libera espacio en este equipo y vuelve a intentarlo.</Consejo>
+        <Boton onClick={alReintentar}>{t.volver}</Boton>
+        <Consejo>{t.libera}</Consejo>
       </>
     );
   }
   return (
     <>
-      <PanelError titulo="No se pudo preparar el tutor" mensaje={mensaje} />
-      <Boton onClick={alReintentar}>Reintentar</Boton>
+      <PanelError titulo={t.error} mensaje={mensaje} />
+      <Boton onClick={alReintentar}>{t.reintentar}</Boton>
     </>
   );
 }
@@ -195,6 +147,7 @@ function PantallaError({ clase, mensaje, alReintentar, alDescargar, alIrAArchivo
 type PropsPanel = { titulo: string; mensaje: string; children?: ReactNode };
 
 function PanelError({ titulo, mensaje, children }: PropsPanel) {
+  const t = PREPARAR[useIdioma()];
   return (
     <section role="alert" className={estilos.panelError}>
       <svg aria-hidden="true" className={estilos.iconoError} viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -205,7 +158,10 @@ function PanelError({ titulo, mensaje, children }: PropsPanel) {
       </svg>
       <h1 className={estilos.titulo}>{titulo}</h1>
       {children && <p>{children}</p>}
-      <p className={`${estilos.etiqueta} ${estilos.secundario}`}>Detalle: {mensaje}</p>
+      <details className={estilo.ayuda}>
+        <summary>{t.tecnico}</summary>
+        <p className={estilo.nombre}>{mensaje}</p>
+      </details>
     </section>
   );
 }

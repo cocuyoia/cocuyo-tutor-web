@@ -1,0 +1,29 @@
+.icono {
+  display: block;
+  flex-shrink: 0;
+  color: var(--cocuyo-secundario);
+}
+
+.icono[data-materia="matematicas"] {
+  color: var(--cocuyo-cielo-light);
+}
+
+.icono[data-materia="lenguaje"] {
+  color: var(--cocuyo-orquidea-light);
+}
+
+.icono[data-materia="ciencias_naturales"] {
+  color: var(--cocuyo-monte-light);
+}
+
+.icono[data-materia="ciencias_sociales"] {
+  color: var(--cocuyo-chispa-light);
+}
+
+.icono[data-materia="ingles"] {
+  color: var(--cocuyo-luz-light);
+}
+
+.icono[data-materia="tecnologia"] {
+  color: var(--cocuyo-principal);
+}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import logotipo from "../_marca/logotipo-oscuro.svg";
+import type { Idioma } from "./idioma";
 import estilos from "./ui.module.css";
 
 export { estilos };
@@ -31,32 +32,22 @@ export function Boton({ variante = "principal", className, ...resto }: PropsBoto
   return <button type="button" {...resto} className={`${estilos.boton} ${tipo} ${className ?? ""}`} />;
 }
 
-type PropsOpcion = { titulo: string; children: ReactNode; alTocar: () => void };
+const formatoNumero = (numero: number, idioma: Idioma, maximumFractionDigits: number) =>
+  new Intl.NumberFormat(idioma, { maximumFractionDigits }).format(numero);
 
-export function Opcion({ titulo, children, alTocar }: PropsOpcion) {
-  return (
-    <button type="button" className={estilos.opcion} onClick={alTocar}>
-      <span className={estilos.opcionTitulo}>{titulo}</span>
-      <span className={estilos.secundario}>{children}</span>
-    </button>
-  );
-}
+export const formatoGb = (bytes: number, idioma: Idioma = "es") =>
+  `${formatoNumero(bytes / 1e9, idioma, 2)} GB`;
 
-const formatoMb = new Intl.NumberFormat("es", { maximumFractionDigits: 0 });
-const formatoGbNumero = new Intl.NumberFormat("es", { maximumFractionDigits: 2 });
+export const formatoTamaño = (bytes: number, idioma: Idioma = "es") =>
+  bytes < 1e9 ? `${formatoNumero(bytes / 1e6, idioma, 0)} MB` : formatoGb(bytes, idioma);
 
-export const formatoGb = (bytes: number) => `${formatoGbNumero.format(bytes / 1e9)} GB`;
-
-export const formatoTamaño = (bytes: number) =>
-  bytes < 1e9 ? `${formatoMb.format(bytes / 1e6)} MB` : formatoGb(bytes);
-
-type PropsProgreso = { id: string; etiqueta: string; bytes: number; total: number; children?: ReactNode };
+type PropsProgreso = { id: string; etiqueta: string; bytes: number; total: number; idioma: Idioma; children?: ReactNode };
 
 // La cifra va fuera de la barra, como en la BarraProgreso de cocuyo-app:
 // sobre la mitad llena y la mitad vacía ningún color de texto cumple 4,5:1.
-export function Progreso({ id, etiqueta, bytes, total, children }: PropsProgreso) {
+export function Progreso({ id, etiqueta, bytes, total, idioma, children }: PropsProgreso) {
   const porcentaje = Math.floor((bytes / total) * 100);
-  const texto = `${formatoTamaño(bytes)} de ${formatoGb(total)}`;
+  const texto = `${formatoTamaño(bytes, idioma)} ${idioma === "es" ? "de" : "of"} ${formatoGb(total, idioma)}`;
   return (
     <div className={estilos.tarjeta}>
       <div className={estilos.cifras}>

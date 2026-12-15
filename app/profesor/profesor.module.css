@@ -147,3 +147,17 @@ button.botonCorto {
 .botonCorto {
   align-self: flex-start;
 }
+
+.ayuda {
+  display: grid;
+  gap: var(--cocuyo-espacio-e3);
+}
+
+.ayuda a {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cocuyo-luz-base);
+  font-weight: 700;
+}

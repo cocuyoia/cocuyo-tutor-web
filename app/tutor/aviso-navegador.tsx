@@ -1,4 +1,5 @@
 import { estilos } from "../_ui/ui";
+import { TextoAvisoNavegador } from "./cabecera-tutor";
 
 // Corre como script en línea, antes y aparte del JS de Next: un Chrome viejo
 // no entiende la sintaxis de ese JS (por ejemplo los bloques estáticos de
@@ -25,8 +26,7 @@ export default function AvisoNavegador() {
   return (
     <section id="aviso-navegador" role="alert" className={estilos.panelError} style={{ display: "none" }}
       suppressHydrationWarning>
-      <h1 className={estilos.titulo}>Actualiza tu navegador para usar el tutor</h1>
-      <p>Este navegador es muy antiguo para el tutor. Actualiza Chrome desde Play Store, o usa otro navegador actualizado, y vuelve a abrir esta página.</p>
+      <TextoAvisoNavegador />
     </section>
   );
 }

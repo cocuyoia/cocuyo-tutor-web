@@ -44,49 +44,6 @@
   color: var(--cocuyo-secundario);
 }
 
-.destacado {
-  color: var(--cocuyo-principal);
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.lista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--cocuyo-espacio-e4);
-}
-
-/* Tarjeta que se toca: el borde usa el color de borde de campo para medir
-   3:1 o más contra el fondo; el labio va en el borde inferior. */
-.opcion {
-  display: flex;
-  flex-direction: column;
-  gap: var(--cocuyo-espacio-e2);
-  width: 100%;
-  padding: var(--cocuyo-espacio-e6);
-  border: 2px solid var(--cocuyo-secundario);
-  border-bottom-width: calc(2px + var(--cocuyo-labio-alto));
-  border-radius: var(--cocuyo-radio-grande);
-  background: var(--cocuyo-superficie);
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.opcion:active {
-  transform: translateY(var(--cocuyo-labio-desplazamiento));
-  border-bottom-width: 2px;
-  margin-bottom: var(--cocuyo-labio-alto);
-}
-
-.opcionTitulo {
-  font-family: var(--cocuyo-familia-titulos), sans-serif;
-  font-size: var(--cocuyo-texto-titulo-tarjeta-tamano);
-  font-weight: var(--cocuyo-texto-titulo-tarjeta-peso);
-  letter-spacing: -0.02em;
-  color: var(--cocuyo-luz-base);
-}
-
 .boton {
   display: flex;
   align-items: center;
@@ -131,12 +88,6 @@
   border-bottom-color: var(--cocuyo-separador);
   background: var(--cocuyo-superficie-alta);
   color: var(--cocuyo-secundario);
-}
-
-.acciones {
-  display: flex;
-  flex-direction: column;
-  gap: var(--cocuyo-espacio-e4);
 }
 
 .tarjeta {
@@ -227,40 +178,6 @@
   color: var(--cocuyo-error-relleno);
 }
 
-/* Zona para elegir el archivo: el input queda oculto a la vista pero sigue
-   en el orden del teclado; el anillo de foco lo pinta la etiqueta. */
-.zonaArchivo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--cocuyo-espacio-e3);
-  padding: var(--cocuyo-espacio-e8) var(--cocuyo-espacio-e6);
-  border: 2px dashed var(--cocuyo-secundario);
-  border-radius: var(--cocuyo-radio-grande);
-  background: var(--cocuyo-superficie);
-  text-align: center;
-  cursor: pointer;
-}
-
-.zonaArchivo:focus-within {
-  outline: 2px solid var(--cocuyo-principal);
-  outline-offset: 2px;
-}
-
-.zonaArchivo input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.iconoArchivo {
-  width: 40px;
-  height: 40px;
-  color: var(--cocuyo-luz-base);
-}
-
 .oculto {
   position: absolute;
   width: 1px;
@@ -278,7 +195,6 @@
 
 /* Al reducir el movimiento, los controles no bajan al presionarlos. */
 @media (prefers-reduced-motion: reduce) {
-  .opcion:active,
   .boton:active:not(:disabled) {
     transform: none;
   }
@@ -297,4 +213,47 @@
   gap: var(--cocuyo-espacio-e3);
   padding-left: var(--cocuyo-espacio-e6);
   color: var(--cocuyo-secundario);
+}
+
+.idioma {
+  min-height: 44px;
+  padding: var(--cocuyo-espacio-e2) var(--cocuyo-espacio-e4);
+  border: 2px solid var(--cocuyo-secundario);
+  border-radius: var(--cocuyo-radio-pildora);
+  background: var(--cocuyo-fondo);
+  font-size: var(--cocuyo-texto-etiqueta-tamano);
+  font-weight: var(--cocuyo-texto-etiqueta-peso);
+  cursor: pointer;
+}
+
+.guiaQr {
+  padding-inline: var(--cocuyo-espacio-e4);
+  border: 2px solid var(--cocuyo-secundario);
+  border-radius: var(--cocuyo-radio-medio);
+  background: var(--cocuyo-superficie);
+  font-size: 16px;
+}
+
+.guiaQr summary {
+  min-height: 44px;
+  align-content: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.guiaQr ol {
+  display: grid;
+  gap: var(--cocuyo-espacio-e2);
+  margin-inline-start: var(--cocuyo-espacio-e6);
+}
+
+.guiaQr :is(ol, p) {
+  margin-block: var(--cocuyo-espacio-e3);
+  color: var(--cocuyo-secundario);
+}
+
+
+.idiomaCompacto {
+  min-width: 44px;
+  padding-inline: var(--cocuyo-espacio-e2);
 }

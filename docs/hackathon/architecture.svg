@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-labelledby="architecture-title architecture-description" viewBox="0 0 1320 760">
+  <title id="architecture-title">Cocuyo web architecture</title>
+  <desc id="architecture-description">
+    Amplify serves the browser app. Students get the model online from CloudFront or import a file
+    shared over the Android classroom prototype. A browser worker generates hints on the device.
+    The student browser sends classroom counts to Amplify when internet returns.
+  </desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1e6b57"/>
+    </marker>
+    <style>
+      text { font-family: Andika, Arial, sans-serif; fill: #0d1726; }
+      .title { font-family: Lexend, Arial, sans-serif; font-size: 41px; font-weight: 750; }
+      .heading { font-family: Lexend, Arial, sans-serif; font-size: 26px; font-weight: 700; }
+      .detail { font-size: 20px; }
+      .caption { font-size: 18px; font-weight: 700; fill: #14503f; }
+      .secondary { fill: #5b6474; }
+      .node { fill: #fff; stroke: #d9d0bf; stroke-width: 2; }
+      .local { fill: #f6fdd9; stroke: #6e8a00; }
+      .lane { stroke: #d9d0bf; stroke-width: 1.5; }
+      .flow { stroke: #1e6b57; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1320" height="760" rx="28" fill="#f7f3ea"/>
+  <text class="title" x="40" y="72">Cocuyo web architecture</text>
+
+  <g>
+    <rect class="node" x="40" y="108" width="390" height="115" rx="18"/>
+    <text class="heading" x="63" y="151">Amplify Gen 3 Hosting</text>
+    <text class="detail secondary" x="63" y="187">Serves the app on the first online visit.</text>
+
+    <rect class="node" x="40" y="243" width="390" height="115" rx="18"/>
+    <text class="heading" x="63" y="286">Private S3 and CloudFront</text>
+    <text class="detail secondary" x="63" y="322">Deliver the model with internet.</text>
+
+    <rect class="node" x="40" y="378" width="390" height="115" rx="18"/>
+    <text class="heading" x="63" y="421">Android prototype</text>
+    <text class="detail secondary" x="63" y="453">Shares the file over classroom Wi-Fi.</text>
+    <text class="detail secondary" x="63" y="479">Two QR codes guide the student.</text>
+  </g>
+
+  <path class="flow" d="M 430 165.5 H 472"/>
+  <path class="flow" d="M 430 300.5 H 472"/>
+  <path class="flow" d="M 430 435.5 H 472"/>
+
+  <g>
+    <rect class="node" x="480" y="108" width="430" height="385" rx="20"/>
+    <text class="heading" x="510" y="151">Cocuyo web</text>
+    <text class="detail secondary" x="510" y="184">Prepared student browser</text>
+    <path class="lane" d="M 510 208 H 880"/>
+    <text class="caption" x="510" y="244">APP SHELL</text>
+    <text class="detail" x="510" y="274">Service worker serves the app offline.</text>
+    <text class="caption" x="510" y="327">MODEL</text>
+    <text class="detail" x="510" y="357">Verify and store the downloaded</text>
+    <text class="detail" x="510" y="384">or manually imported file.</text>
+    <text class="caption" x="510" y="437">ACTIVITY</text>
+    <text class="detail" x="510" y="467">Keep classroom counts on the device.</text>
+  </g>
+
+  <path class="flow" d="M 910 300.5 H 952"/>
+  <g>
+    <rect class="node local" x="960" y="222" width="320" height="157" rx="18"/>
+    <text class="heading" x="985" y="268">Browser worker</text>
+    <text class="detail" x="985" y="310">WebAssembly and CPU</text>
+    <text class="detail" x="985" y="344">generate hints offline.</text>
+  </g>
+
+  <path class="flow" d="M 695 493 V 562"/>
+  <text class="caption" x="716" y="535">When internet returns</text>
+  <g>
+    <rect class="node" x="480" y="570" width="430" height="144" rx="18"/>
+    <text class="heading" x="510" y="618">Amplify Gen 3 backend</text>
+    <text class="detail secondary" x="510" y="655">Handles teacher sign-in.</text>
+    <text class="detail secondary" x="510" y="684">Stores classroom counts in Postgres.</text>
+  </g>
+
+  <path class="flow" d="M 910 642 H 952"/>
+  <g>
+    <rect class="node" x="960" y="570" width="320" height="144" rx="18"/>
+    <text class="heading" x="985" y="618">Teacher dashboard</text>
+    <text class="detail secondary" x="985" y="655">Active devices and completed</text>
+    <text class="detail secondary" x="985" y="684">turns per classroom</text>
+  </g>
+</svg>

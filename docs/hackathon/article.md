@@ -1,43 +1,70 @@
-# A math tutor that keeps working when the classroom Wi-Fi does not
+# An offline school tutor for classrooms with unreliable internet
 
-Picture a ten-year-old in a rural primary school in Colombia. She opens a tutoring app, and the classroom internet drops every few minutes. Her teacher has no budget for a monthly AI subscription and a full class that needs help with fractions. Most chat tutors fail this student on the first dropped connection. That is the problem I built Cocuyo web to solve.
+While a teacher helps one group, a student in another group may need a hint to keep working. Cocuyo web gives students a school tutor that can run in a prepared browser when the classroom internet is down.
 
-## Overview of the build
+## What I built
 
-Cocuyo web is a math tutor for children that runs in the browser. The model is Cocuyo 2B, a small model I fine-tuned (GGUF Q4_K_M, 1.27 GB). It runs through WebAssembly with wllama, on the CPU, in a Web Worker. The student downloads the model once. After that the tutor works with no connection, and a service worker keeps the app shell offline.
+Cocuyo web is a new submission. I began building the web application on December 9, 2026. It reuses the Cocuyo 2B model from the earlier Cocuyo project. The existing Android app and the trained model predate the web build. For this submission I built the browser tutor, offline installation, file import, curriculum selector, classroom enrollment and teacher dashboard.
 
-When there is a connection, the tutor can answer from the cloud: AWS Lambda running llama-server with the same model file. The client falls back to the in-browser model if the cloud fails or takes more than 20 seconds. I built and tested the Lambda tutor locally. Its AWS deploy is still pending, so I do not claim it is live.
+The offline catalog lists 439 topics across seven areas for grades 1 through 11. It covers mathematics, language, natural sciences, social sciences, English, technology and citizenship skills. The student can select an area, grade and topic or ask a free question. The selected topic gives the tutor context.
 
-The teacher side runs on Amplify Gen 3. A teacher signs in with email and password (Better Auth), creates a classroom, shares a code, and sees anonymous counts per classroom. The backend is Postgres with row-level security. The app stores no student text and no personal data of minors. I built it with Claude Code and the `aws-amplify` skill from the AWS agent toolkit. The test suite has 142 passing tests.
+Data validation covered all 439 topic entries. Browser checks exercised all 77 combinations of area and grade. The tutor teaches in Spanish and can use English phrases in English activities.
+
+On the first visit, the browser prepares its app shell with internet. Students can download Cocuyo 2B through CloudFront or import the model from a file. The browser verifies the file hash and stores the model in the Origin Private File System. A service worker lets the prepared app open offline. A Web Worker runs wllama on the device CPU through WebAssembly. A compatible device can generate hints without a network request for each question.
+
+A separate Flutter prototype tests how a teacher could share the file through a local classroom network. On the teacher's Android device, one QR joins the local Wi-Fi. A second QR opens the prototype's download page. Students then choose the downloaded file in a prepared Cocuyo web app. The public web app offers file import. The Flutter prototype hosts the classroom network and produces the QR codes. The prototype APK is for the Android A17 from the trial.
 
 ## Why it matters
 
-The student above does not need a better model. She needs a tutor that does not depend on a network she does not control. Her teacher needs to know whether the class is using the tool, without collecting data about children. The anonymous counts answer that: turns and lessons per day, per classroom, from a random device id. A classroom accepts at most 60 devices per day.
+Preparing an entire classroom with one internet download per student can take time and bandwidth. The local network prototype tests a different preparation path. The teacher brings one copy, and the student devices transfer the model over the classroom network. The school still needs compatible devices, sufficient storage and a prepared browser on each student device.
+
+When internet returns, the web app sends a count of completed turns and the random device identifier for the classroom. The teacher dashboard shows active devices, turns and where inference ran. Amplify Gen 3 provides hosting, teacher authentication and the Postgres backend. Row-level security limits which classrooms a signed-in teacher can read. The classroom sync sends no student names or conversation text.
+
+The video shows the seven areas on the home page and a recorded offline mathematics example from an earlier interface. Students can open the tutor from an area on the home page. The local demonstration recorded one active device and one completed turn. A school pilot is pending. In that pilot, teachers will choose topics and review each hint for accuracy, relevance and usefulness. The pilot protocol includes a printable tally sheet for these observations. [Classroom pilot protocol in Spanish](https://github.com/cocuyoia/cocuyo-tutor-web/blob/main/docs/hackathon/classroom-pilot.md)
+
+## Architecture
+
+![Cocuyo web architecture, from model delivery to offline tutoring and classroom counts](https://raw.githubusercontent.com/cocuyoia/cocuyo-tutor-web/main/docs/hackathon/architecture.svg)
 
 ## The aha moment
 
-I expected WebGPU to be the right choice, because it was faster on some turns. Then the safety check showed a wrong answer accepted as correct in one sample. One sample is not a study. But for a child's math tutor, a faster wrong answer is worse than a slower right one. I switched to CPU only. Measured in Chrome on a Mac, the model loads in 4.2 s the first time. The first token takes 10.7 s on turn 1, then 1.8 s and 1.5 s on turns 2 and 3. Generation runs at 13.3 to 15.7 tokens per second. That is slow enough to notice and fast enough to use.
+I expected WebGPU to be the right choice. It ran faster on some turns. During a safety check, one sample accepted an incorrect answer as correct. I chose CPU inference for the demo. The sample prompted that engineering choice. A broader test is still necessary to compare answer quality across engines.
+
+I also measured Lambda as a separate experiment. Model load took about 264.5 seconds during the cold run, and the full cold response took about 275 seconds. A warm answer of about 30 tokens took about three seconds. The web demo generates its responses in the browser.
 
 ## A tip that helped
 
-Amplify Gen 3 limits a file to 100 MB and a build to 1 GB, so my 1.27 GB model could not live in Amplify hosting. I put it in a private S3 bucket behind CloudFront with Origin Access Control and added CORS and CORP headers. The second trap was threads: wllama needs cross-origin isolation, and `amplify.jsonc` has no headers setting. I set the COOP and COEP headers from Next.js `headers()`. I confirmed on an Amplify preview deploy that `crossOriginIsolated` is true. The `aws-amplify` skill, installed with `aws agent-toolkit add-skill`, kept Claude Code on the Gen 3 conventions while I built and deployed.
+I used the AWS Agent Toolkit on December 11 while building classrooms. The `aws-amplify` skill and its `backend-page-with-login` and `backend-sdk-auth` guides helped scaffold the teacher login and connect the page to Amplify Gen 3 authentication. The project's proof file records the installed skill. [Agent Toolkit proof](https://github.com/cocuyoia/cocuyo-tutor-web/blob/main/docs/hackathon/agent-toolkit-proof.txt)
+
+Model hosting required a separate path because the model is larger than Amplify Hosting's per-file limit. I stored the model in private S3 and delivered it through CloudFront with Origin Access Control. I set the cross-origin isolation headers in Next.js and checked the Amplify preview in the browser. The headers allow the worker to use multiple threads on supported devices.
+
+## What the offline trials showed
+
+The first Chromium trial displayed seven offline replies. Two introduced inappropriate examples involving contact with heat. The second displayed six replies and withheld the natural sciences response. Its social studies reply introduced unsafe guidance about observing the sun. [Offline trial evidence](https://github.com/cocuyoia/cocuyo-tutor-web/blob/main/docs/hackathon/offline-evaluation.md)
+
+The current check reviews the complete answer for specific heat-contact and direct solar observation patterns before display. In the third trial, the interface displayed five complete replies and two requests to rephrase, with no partial replies visible. The citizenship skills reply missed the question about taking turns.
+
+A separate offline check reproduced both rejections. The tutor replied after each reformulation in the same chat and kept only the accepted turn. The natural sciences hint gave away the answer. The social studies hint used a confusing comparison. The pilot requires adult review and stops if unsafe guidance appears.
 
 ## What I learned and would do differently
 
-I would test the cold start on Lambda before I wrote the fallback logic. The measured cold start is 275 seconds, and 264.5 s of that is model load, because the 1.87 GB container image loads lazily. Warm, a 30-token answer takes about 3 s. The fix is provisioned concurrency, which costs money per hour. I have not decided whether it is worth it, so the cloud tutor stays off until I do.
+I would measure the two first-use bottlenecks sooner. One is the time to prepare a browser and import the model. The other is the time until the first usable hint. I would record both for each device class early, with and without a working internet connection.
 
-I would also run the code review earlier. A review before submission found and fixed six issues. Examples: a stale model version kept on disk, a capped classroom request that retried forever, and unbounded history sent to the model. A service worker also deleted the previous build cache under open tabs. Each one would have hurt a real classroom.
+I would also schedule a classroom test before broadening supported devices. The technical demo shows offline inference and the counts that return to the teacher. Teachers will judge whether each hint fits its chosen topic and whether they can finish setup in the time available.
 
 ## What it costs to run
 
-I did not measure a real monthly bill for this app. These are list-price calculations, not a bill.
+The project uses Amplify Basic and has stayed within its limits. The US$0 monthly plan includes 100 GB of transfer, one million CDN requests, 100 BCU-hours per backend, and 1 GB-month of database storage per month. The table estimates model transfer only. AWS bills S3 model storage separately. I have yet to measure the consolidated monthly bill. [Amplify pricing](https://aws.amazon.com/amplify/pricing/)
 
-- Amplify free tier: 100 GB of data transfer and 1 million requests per month.
-- Model storage: 1.27 GB in S3 Standard at US$0.023 per GB-month is about US$0.03 per month.
-- Model downloads: 30 students each download the model once. That is 30 x 1.27 GB = 38.1 GB. CloudFront pay-as-you-go includes 1 TB of data transfer out per month at no charge. Past that, it lists US$0.085 per GB for the next 9 TB in the United States, so one extra download costs about US$0.11.
-- Cloud tutor: Lambda provisioned concurrency lists at US$0.0000033334 per GB-second in us-east-1. One 3008 MB instance costs US$25.38 per month at 24 hours a day, or US$8.46 at 8 hours a day.
+The table estimates CloudFront data transfer out for full downloads of the 1.274396192 GB model. It assumes delivery in South America under pay-as-you-go pricing. The first scenario assumes 1,000 GB of monthly transfer allowance remains on the account. The second assumes the allowance is exhausted and transfer is in the first paid tier, at US$0.110 per GB. Costs exclude retries, requests, storage and other services. [CloudFront pay-as-you-go pricing](https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/)
 
-After the first download, the in-browser tutor costs nothing per question. That is the main reason I built it this way.
+| Full model downloads per month | Data transferred | US$ with the full allowance | US$ with no allowance left |
+|---:|---:|---:|---:|
+| 30 | 38.23 GB | 0.00 | 4.21 |
+| 100 | 127.44 GB | 0.00 | 14.02 |
+| 1,000 | 1,274.40 GB | 30.18 | 140.18 |
+
+If the teacher downloads one copy and shares it over the prototype's classroom network, the model needs about 1.27 GB of internet transfer for that classroom. Each receiving device still transfers and stores its own copy. Offline inference has no per-question cloud inference charge.
 
 ## App category
 
@@ -45,8 +72,6 @@ Social Good. #social-good
 
 ## Links
 
-- Live app: https://cocuyo-web.amplify.app
-- Code repository: https://github.com/cocuyoia/cocuyo-tutor-web
-- Demo video: [TODO: video URL]
-
-Junior Rojas
+- [Open Cocuyo web](https://cocuyo-web.amplify.app/)
+- [Source code](https://github.com/cocuyoia/cocuyo-tutor-web)
+- The demo video link is pending publication.

@@ -1,14 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { backend } from "@/lib/profesor/cliente";
+import { GuiaProfesor } from "../_ui/guia-qr";
+import { CambiarIdioma, useIdioma } from "../_ui/idioma";
 import { Boton, Cabecera, Titular, estilos } from "../_ui/ui";
 import Aulas from "./aulas";
 import css from "./profesor.module.css";
+import { PROFESOR } from "./textos";
 
 type Sesion = "cargando" | "sin_sesion" | "con_sesion";
 
 export default function Profesor() {
+  const idioma = useIdioma();
+  const t = PROFESOR[idioma];
   const [sesion, setSesion] = useState<Sesion>("cargando");
 
   useEffect(() => {
@@ -30,30 +36,38 @@ export default function Profesor() {
   return (
     <>
       <Cabecera>
-        <span className={css.insignia}>Profesor</span>
-        {sesion === "con_sesion" && <Boton variante="secundario" onClick={salir} className={css.salir}>Salir</Boton>}
+        <span className={css.insignia}>{t.profesor}</span>
+        <CambiarIdioma idioma={idioma} />
+        {sesion === "con_sesion" && <Boton variante="secundario" onClick={salir} className={css.salir}>{t.salir}</Boton>}
       </Cabecera>
-      {sesion === "cargando" && <p role="status" className={css.columna}>Revisando tu sesión…</p>}
+      <div className={`${css.ayuda} ${css.columna}`}>
+        <Link href="/#demostracion">{t.verDemo}</Link>
+        <GuiaProfesor idioma={idioma} />
+      </div>
+      {sesion === "cargando" && <p role="status" className={css.columna}>{t.cargandoSesion}</p>}
       {sesion === "sin_sesion" && <Acceso alEntrar={() => setSesion("con_sesion")} />}
       {sesion === "con_sesion" && <Aulas />}
     </>
   );
 }
 
-const MENSAJES: Record<string, string> = {
-  PASSWORD_TOO_SHORT: "La contraseña es muy corta. Usa al menos 8 caracteres.",
-  INVALID_EMAIL_OR_PASSWORD: "El correo o la contraseña no coinciden.",
-  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Ya hay una cuenta con ese correo. Entra con ella.",
+type FalloAcceso = keyof typeof PROFESOR.es.acceso;
+
+const MENSAJES: Partial<Record<string, FalloAcceso>> = {
+  PASSWORD_TOO_SHORT: "clave",
+  INVALID_EMAIL_OR_PASSWORD: "correo",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "existe",
 };
 
-function mensajeDe(error: { code?: string; status?: number }): string {
-  if (error.status === 0) return "No hay conexión con Cocuyo. Revisa internet y prueba otra vez.";
-  return (error.code && MENSAJES[error.code]) ?? "No se pudo completar. Prueba otra vez.";
+function mensajeDe(error: { code?: string; status?: number }): FalloAcceso {
+  if (error.status === 0) return "conexion";
+  return MENSAJES[error.code ?? ""] ?? "general";
 }
 
 function Acceso({ alEntrar }: { alEntrar: () => void }) {
+  const t = PROFESOR[useIdioma()];
   const [modo, setModo] = useState<"registro" | "entrada">("registro");
-  const [fallo, setFallo] = useState<string | null>(null);
+  const [fallo, setFallo] = useState<FalloAcceso | null>(null);
   const [enviando, setEnviando] = useState(false);
   const id = useId();
   const registro = modo === "registro";
@@ -80,17 +94,17 @@ function Acceso({ alEntrar }: { alEntrar: () => void }) {
 
   return (
     <form onSubmit={alEnviar} className={`${css.formulario} ${css.columna}`} aria-describedby={fallo ? `${id}-fallo` : undefined}>
-      <Titular titulo={registro ? "Crea tu cuenta de profesor" : "Entra a tu panel"}>
-        Solo el profesor tiene cuenta. Los alumnos no dan datos.
+      <Titular titulo={registro ? t.registro : t.entrada}>
+        {t.cuenta}
       </Titular>
-      {registro && <Campo id={`${id}-nombre`} nombre="nombre" etiqueta="Tu nombre" autoComplete="name" />}
-      <Campo id={`${id}-correo`} nombre="correo" etiqueta="Tu correo" tipo="email" autoComplete="email" />
-      <Campo id={`${id}-clave`} nombre="clave" etiqueta={registro ? "Una contraseña" : "Tu contraseña"} tipo="password"
+      {registro && <Campo id={`${id}-nombre`} nombre="nombre" etiqueta={t.nombre} autoComplete="name" />}
+      <Campo id={`${id}-correo`} nombre="correo" etiqueta={t.correo} tipo="email" autoComplete="email" />
+      <Campo id={`${id}-clave`} nombre="clave" etiqueta={registro ? t.claveNueva : t.clave} tipo="password"
         autoComplete={registro ? "new-password" : "current-password"} />
-      {fallo && <p id={`${id}-fallo`} role="alert">{fallo}</p>}
-      <Boton type="submit" disabled={enviando}>{registro ? "Crear la cuenta" : "Entrar"}</Boton>
+      {fallo && <p id={`${id}-fallo`} role="alert">{t.acceso[fallo]}</p>}
+      <Boton type="submit" disabled={enviando}>{registro ? t.crearCuenta : t.entrar}</Boton>
       <Boton type="button" variante="secundario" onClick={() => { setModo(registro ? "entrada" : "registro"); setFallo(null); }}>
-        {registro ? "Ya tengo cuenta" : "Crear una cuenta nueva"}
+        {registro ? t.yaCuenta : t.cuentaNueva}
       </Boton>
     </form>
   );

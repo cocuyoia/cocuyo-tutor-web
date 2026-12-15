@@ -3,24 +3,23 @@
 import type { Wllama } from "@wllama/wllama";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { elegirMotor } from "@/lib/motor/elegir";
-import { recortarHistorial } from "@/lib/motor/historial";
-import { pedirNube, vigilarNube, type EstadoNube } from "@/lib/motor/nube";
+import { MAX_CARACTERES_TURNO, recortarHistorial } from "@/lib/motor/historial";
+import { prefijoCurricular, proponerContexto, turnosDelContexto, type ContextoCurricular } from "@/lib/curriculo/curriculo";
+import { pedirNube, vigilarNube, type EstadoNube, type Turno } from "@/lib/motor/nube";
+import { recogerPista, resolverPista, type Medicion } from "@/lib/motor/pista";
 import { useConteos } from "@/lib/conteo/usar-conteos";
 import { estilos } from "../_ui/ui";
+import { useIdioma } from "../_ui/idioma";
+import EstadoLocal, { type AvisoLocal } from "./estado-local";
+import { CHAT } from "./textos";
 import Aula from "./aula";
+import SelectorCurricular, { useAreaDeEnlace } from "./curriculo";
 import css from "./chat.module.css";
 
-type Medicion = { primerTokenMs: number | null; tokensPorSegundo: number | null };
+type FalloTurno = "motor" | "pista" | null;
 type Mensaje = { rol: "user" | "assistant"; texto: string; medicion?: Medicion; motor?: "local" | "nube" };
 
 const URL_NUBE = process.env.NEXT_PUBLIC_NUBE_URL || undefined;
-
-const TEXTO_NUBE: Record<EstadoNube, string | null> = {
-  apagada: null,
-  arrancando: "La nube está arrancando; mientras tanto responde este equipo.",
-  lista: "Responde el tutor en la nube.",
-  falla: "La nube no responde; responde este equipo.",
-};
 
 function useNube() {
   const [estado, setEstado] = useState<EstadoNube>(URL_NUBE ? "arrancando" : "apagada");
@@ -37,13 +36,9 @@ function useNube() {
 async function responder(
   wllama: Wllama,
   prompt: string,
-  historial: Mensaje[],
-  alTexto: (texto: string) => void,
-): Promise<{ texto: string; medicion: Medicion }> {
+  historial: Turno[],
+) {
   const inicio = performance.now();
-  let primerToken: number | null = null;
-  let texto = "";
-  let tokensPorSegundo: number | null = null;
   const flujo = await wllama.createChatCompletion({
     messages: [
       { role: "system", content: prompt },
@@ -54,105 +49,143 @@ async function responder(
     cache_prompt: true,
     stream: true,
   });
-  for await (const trozo of flujo) {
-    const delta = trozo.choices[0]?.delta?.content ?? "";
-    if (delta && primerToken === null) primerToken = performance.now() - inicio;
-    texto += delta;
-    if (trozo.timings) tokensPorSegundo = trozo.timings.predicted_per_second;
-    // El modelo suele empezar la respuesta con un espacio.
-    alTexto(texto.trimStart());
-  }
-  return { texto: texto.trim(), medicion: { primerTokenMs: primerToken, tokensPorSegundo } };
+  return recogerPista(flujo, inicio);
 }
 
-type PropsChat = { wllama: Wllama; prompt: string; cargaS: number; aviso: string | null };
+type PropsChat = { wllama: Wllama; prompt: string; cargaS: number; aviso: AvisoLocal };
 
-export default function Chat({ wllama, prompt, cargaS, aviso }: PropsChat) {
-  const [historial, setHistorial] = useState<Mensaje[]>([]);
-  const [enCurso, setEnCurso] = useState<string | null>(null);
-  const [pregunta, setPregunta] = useState("");
-  const [error, setError] = useState<string | null>(null);
+function useMotorTutor(wllama: Wllama, prompt: string) {
   const nube = useNube();
-  const conteos = useConteos();
 
-  // Si la nube falla a mitad del turno, el mismo turno lo responde este equipo.
-  async function responderTurno(conPregunta: Mensaje[]): Promise<Mensaje> {
-    const recientes = recortarHistorial(conPregunta);
+  function responderTurno(turnos: Turno[]) {
+    const recientes = recortarHistorial(turnos);
     const motor = elegirMotor({ enLinea: navigator.onLine, nube: nube.estado, localListo: true });
-    if (motor === "nube" && URL_NUBE) {
-      try {
-        const turnos = recientes.map(({ rol, texto }) => ({ rol, texto }));
-        const texto = await pedirNube({ url: URL_NUBE, mensajes: turnos, fetch: (url, init) => fetch(url, init) });
-        return { rol: "assistant", texto, motor: "nube" };
-      } catch {
-        nube.avisarFalla();
-      }
-    }
-    const { texto, medicion } = await responder(wllama, prompt, recientes, setEnCurso);
-    return { rol: "assistant", texto, medicion, motor: "local" };
+    const url = motor === "nube" ? URL_NUBE : undefined;
+    return resolverPista({
+      local: () => responder(wllama, prompt, recientes),
+      nube: url ? () => pedirNube({ url, mensajes: recientes, fetch: (url, init) => fetch(url, init) }) : undefined,
+      alFallarNube: nube.avisarFalla,
+    });
+  }
+
+  return { responderTurno, nube: nube.estado };
+}
+
+function useTurnos(wllama: Wllama, prompt: string) {
+  const areaInicial = useAreaDeEnlace();
+  const [historial, setHistorial] = useState<Mensaje[]>([]);
+  const [enCurso, setEnCurso] = useState(false);
+  const [pregunta, setPregunta] = useState("");
+  const [fallo, setFallo] = useState<FalloTurno>(null);
+  const ocupado = useRef(false);
+  const [contexto, setContexto] = useState(() => ({ valor: proponerContexto(areaInicial, null, null), desde: 0 }));
+  const { responderTurno, nube } = useMotorTutor(wllama, prompt);
+  const conteos = useConteos();
+  const maximo = MAX_CARACTERES_TURNO - prefijoCurricular(contexto.valor).length;
+
+  function cambiarContexto(valor: ContextoCurricular) {
+    if (ocupado.current) return;
+    setContexto((actual) =>
+      actual.valor.area === valor.area && actual.valor.grado === valor.grado && actual.valor.tema === valor.tema
+        ? actual
+        : { valor, desde: historial.length });
   }
 
   async function enviar() {
     const texto = pregunta.trim();
-    if (!texto || enCurso !== null) return;
+    if (!texto || texto.length > maximo || ocupado.current) return;
+    ocupado.current = true;
     const conPregunta: Mensaje[] = [...historial, { rol: "user", texto }];
-    setHistorial(conPregunta);
-    setPregunta("");
-    setError(null);
-    setEnCurso("");
+    setFallo(null);
+    setEnCurso(true);
     try {
-      const respuesta = await responderTurno(conPregunta);
-      setHistorial((previo) => [...previo, respuesta]);
-      void conteos.contarTurno(respuesta.motor ?? "local");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      const respuesta = await responderTurno(turnosDelContexto(conPregunta, contexto.desde, contexto.valor));
+      if (!respuesta) return setFallo("pista");
+      setHistorial([...conPregunta, { rol: "assistant", ...respuesta }]);
+      setPregunta("");
+      void conteos.contarTurno(respuesta.motor);
+    } catch {
+      setFallo("motor");
     } finally {
-      setEnCurso(null);
+      ocupado.current = false;
+      setEnCurso(false);
     }
   }
 
+  return {
+    historial, enCurso, pregunta, setPregunta, fallo, nube, conteos, enviar,
+    contexto: contexto.valor, cambiarContexto, maximo,
+  };
+}
+
+export default function Chat({ wllama, prompt, cargaS, aviso }: PropsChat) {
+  const t = CHAT[useIdioma()];
+  const {
+    historial, enCurso, pregunta, setPregunta, fallo, nube, conteos, enviar,
+    contexto, cambiarContexto, maximo,
+  } = useTurnos(wllama, prompt);
   return (
     <section aria-labelledby="titulo-chat" className={css.chat}>
-      <header className={css.encabezado}>
-        <h1 id="titulo-chat" className={estilos.titulo}>Habla con el tutor</h1>
-        <p id="estado-modelo" data-multihilo={String(wllama.isMultithread())} className={css.ficha}>
-          Tutor en este equipo. Cargó en {cargaS.toLocaleString("es-CO", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s ({wllama.isMultithread() ? "varios hilos" : "un hilo"}).
-        </p>
-      </header>
-      {TEXTO_NUBE[nube.estado] && (
-        <p id="estado-nube" role="status" data-nube={nube.estado} className={css.ficha}>{TEXTO_NUBE[nube.estado]}</p>
+      <EncabezadoChat cargaS={cargaS} multihilo={wllama.isMultithread()} aviso={aviso} />
+      {t.nube[nube] && (
+        <p id="estado-nube" role="status" data-nube={nube} className={css.ficha}>{t.nube[nube]}</p>
       )}
       <Aula codigo={conteos.codigo} estado={conteos.estado} tema={conteos.tema} alElegir={conteos.elegirAula} />
-      {aviso && <p role="alert" className={estilos.aviso}>{aviso}</p>}
-      <ol aria-label="Conversación" className={css.conversacion}>
-        {historial.map((m, i) => (
-          <MensajeChat key={i} mensaje={m} />
-        ))}
+      <ol aria-label={t.conversacion} aria-busy={enCurso} className={css.conversacion}>
+        {historial.map((m, i) => <MensajeChat key={i} mensaje={m} />)}
       </ol>
-      <div aria-live="polite" aria-busy={enCurso !== null} id="respuesta-en-curso"
-        className={enCurso === null ? estilos.oculto : css.enCurso}>
-        {enCurso !== null && (
-          <p className={`${css.burbuja} ${css.tutor}`}>
-            <strong className={estilos.oculto}>Tutor:</strong>{" "}
-            <span className={css.texto}>{enCurso || "Pensando…"}</span>
-          </p>
-        )}
+      <EstadoPista enCurso={enCurso} fallo={fallo} />
+      <div className={css.compositor}>
+        <SelectorCurricular valor={contexto} ocupado={enCurso} alCambiar={cambiarContexto} />
+        <Formulario pregunta={pregunta} ocupado={enCurso} maximo={maximo} pistaRechazada={fallo === "pista"}
+          alCambiar={setPregunta} alEnviar={enviar} />
       </div>
-      {error && <p role="alert" className={estilos.aviso}>El tutor no pudo responder: {error}</p>}
-      <Formulario pregunta={pregunta} ocupado={enCurso !== null} alCambiar={setPregunta} alEnviar={enviar} />
     </section>
+  );
+}
+
+function EncabezadoChat({ cargaS, multihilo, aviso }: { cargaS: number; multihilo: boolean; aviso: AvisoLocal }) {
+  const idioma = useIdioma();
+  const t = CHAT[idioma];
+  const tiempo = cargaS.toLocaleString(idioma, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return (
+    <header className={css.encabezado}>
+      <h1 id="titulo-chat" className={estilos.titulo}>{t.titulo}</h1>
+      <EstadoLocal aviso={aviso} />
+      <p className={css.ficha}>{t.español}</p>
+      <p id="estado-modelo" data-multihilo={String(multihilo)} className={css.ficha}>{t.cargado(tiempo, multihilo)}</p>
+    </header>
+  );
+}
+
+export function EstadoPista({ enCurso, fallo }: { enCurso: boolean; fallo: FalloTurno }) {
+  const t = CHAT[useIdioma()];
+  return (
+    <>
+      <p role="status" id="respuesta-en-curso" data-generando={enCurso}
+        className={enCurso ? `${css.burbuja} ${css.tutor}` : estilos.oculto}>
+        {enCurso ? t.pensando : ""}
+      </p>
+      {fallo === "motor" && <p role="alert" className={estilos.aviso}>{t.error}</p>}
+      {fallo === "pista" && <p role="alert" id="pista-rechazada" className={estilos.aviso}>{t.pistaRechazada}</p>}
+    </>
   );
 }
 
 type PropsFormulario = {
   pregunta: string;
   ocupado: boolean;
+  maximo: number;
+  pistaRechazada: boolean;
   alCambiar: (texto: string) => void;
   alEnviar: () => void;
 };
 
-function Formulario({ pregunta, ocupado, alCambiar, alEnviar }: PropsFormulario) {
+function Formulario({ pregunta, ocupado, maximo, pistaRechazada, alCambiar, alEnviar }: PropsFormulario) {
+  const t = CHAT[useIdioma()];
   const idCampo = useId();
+  const excedido = pregunta.trim().length > maximo;
+  const ayuda = [pistaRechazada ? "pista-rechazada" : "", excedido ? `${idCampo}-limite` : ""].filter(Boolean).join(" ");
   const alEnviarFormulario = (evento: FormEvent) => {
     evento.preventDefault();
     alEnviar();
@@ -165,11 +198,12 @@ function Formulario({ pregunta, ocupado, alCambiar, alEnviar }: PropsFormulario)
   };
   return (
     <form onSubmit={alEnviarFormulario} className={css.formulario}>
-      <label htmlFor={idCampo} className={estilos.etiqueta}>Tu mensaje</label>
+      <label htmlFor={idCampo} className={estilos.etiqueta}>{t.mensaje}</label>
+      {excedido && <p id={`${idCampo}-limite`} role="status">{t.limite(maximo)}</p>}
       <div className={css.fila}>
         <textarea id={idCampo} value={pregunta} onChange={(e) => alCambiar(e.target.value)} onKeyDown={alTecla}
-          rows={2} maxLength={2000} className={css.campo} />
-        <button type="submit" aria-label="Enviar" disabled={ocupado || pregunta.trim() === ""} className={css.enviar}>
+          rows={2} maxLength={maximo} readOnly={ocupado} aria-describedby={ayuda || undefined} className={css.campo} />
+        <button type="submit" aria-label={t.enviar} disabled={ocupado || excedido || pregunta.trim() === ""} className={css.enviar}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
             strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12h14" />
@@ -182,6 +216,7 @@ function Formulario({ pregunta, ocupado, alCambiar, alEnviar }: PropsFormulario)
 }
 
 function MensajeChat({ mensaje }: { mensaje: Mensaje }) {
+  const t = CHAT[useIdioma()];
   const m = mensaje.medicion;
   const deAlumno = mensaje.rol === "user";
   return (
@@ -192,8 +227,8 @@ function MensajeChat({ mensaje }: { mensaje: Mensaje }) {
       data-tokens-por-segundo={m?.tokensPorSegundo ?? undefined}
       className={`${css.burbuja} ${deAlumno ? css.alumno : css.tutor}`}
     >
-      <strong className={estilos.oculto}>{deAlumno ? "Tú" : "Tutor"}:</strong>{" "}
-      <span className={css.texto}>{mensaje.texto}</span>
+      <strong className={estilos.oculto}>{deAlumno ? t.alumno : t.tutor}:</strong>{" "}
+      <span className={css.texto} lang={deAlumno ? undefined : "es"}>{mensaje.texto}</span>
     </li>
   );
 }
