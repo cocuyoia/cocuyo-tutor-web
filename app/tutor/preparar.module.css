@@ -1,0 +1,142 @@
+.pantalla:has(.preparar) {
+  max-width: none;
+  padding-inline: 7.5vw;
+  background:
+    linear-gradient(90deg, var(--cocuyo-fondo) 0 36%, transparent 79%),
+    url("../_marca/bosque.jpg") right center / cover no-repeat,
+    var(--cocuyo-fondo);
+}
+
+.pantalla:has(.preparar) > :is(header, p, div) {
+  max-width: 460px;
+}
+
+.pantalla:has(.preparar) > div {
+  justify-content: center;
+}
+
+.preparar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cocuyo-espacio-e4);
+}
+
+.preparar h1 {
+  font-size: clamp(52px, 4.4vw, 56px);
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+.intro {
+  color: var(--cocuyo-secundario);
+  max-width: 34ch;
+}
+
+.control {
+  gap: var(--cocuyo-espacio-e2);
+}
+
+.selector:focus-within {
+  outline: 2px solid var(--cocuyo-principal);
+  outline-offset: 2px;
+}
+
+.ayuda {
+  color: var(--cocuyo-secundario);
+  font-size: 16px;
+}
+
+.ayuda summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  color: var(--cocuyo-principal);
+}
+
+.ayuda div {
+  display: grid;
+  gap: var(--cocuyo-espacio-e2);
+}
+
+.nombre {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.alternativa {
+  display: grid;
+  gap: var(--cocuyo-espacio-e3);
+  padding-top: var(--cocuyo-espacio-e4);
+  border-top: 1px solid var(--cocuyo-separador);
+}
+
+.alternativa h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tamano,
+.guardado {
+  color: var(--cocuyo-secundario);
+  font-size: var(--cocuyo-texto-etiqueta-tamano);
+}
+
+.tamano {
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .pantalla:has(.preparar) {
+    padding: var(--cocuyo-espacio-e6) clamp(16px, 6vw, 40px);
+    gap: var(--cocuyo-espacio-e4);
+    background:
+      linear-gradient(180deg, transparent, var(--cocuyo-fondo) clamp(250px, 42vh, 370px)),
+      url("../_marca/bosque.jpg") 80% top / auto max(56.25vw, clamp(290px, 48vh, 410px)) no-repeat,
+      var(--cocuyo-fondo);
+  }
+
+  .pantalla:has(.preparar) > div {
+    justify-content: flex-start;
+    padding-top: clamp(44px, 18vh, 164px);
+  }
+
+  .preparar {
+    gap: var(--cocuyo-espacio-e3);
+  }
+
+  .preparar h1 {
+    font-size: clamp(34px, 9vw, 39px);
+  }
+}
+
+@media (max-width: 360px) {
+  .control {
+    padding-inline: var(--cocuyo-espacio-e2);
+  }
+
+  .alternativa .control {
+    font-size: 14px;
+  }
+}
+
+
+.accionesCabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--cocuyo-espacio-e2);
+  margin-inline-start: auto;
+}
+
+@media (max-width: 410px) {
+  .pantalla > header {
+    gap: var(--cocuyo-espacio-e2);
+  }
+
+  .pantalla > header img {
+    height: 26px;
+  }
+
+  .accionesCabecera {
+    gap: var(--cocuyo-espacio-e1);
+  }
+}

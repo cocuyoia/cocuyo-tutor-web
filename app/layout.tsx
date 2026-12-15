@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Andika, Lexend } from "next/font/google";
 import "./globals.css";
+import { IdiomaDocumento } from "./_ui/idioma";
+import { CapturarInstalacion } from "./_ui/instalar";
 import RegistroServiceWorker from "./registro-sw";
 
 // next/font descarga las fuentes al compilar y las sirve desde el propio
@@ -20,7 +22,7 @@ const lexend = Lexend({
 
 export const metadata: Metadata = {
   title: "Cocuyo",
-  description: "Tutor de matemáticas que funciona dentro del navegador.",
+  description: "Tutor escolar de 1.º a 11.º que funciona en el navegador.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -28,6 +30,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es" className={`${andika.variable} ${lexend.variable}`}>
       <body>
         {children}
+        <IdiomaDocumento />
+        <CapturarInstalacion />
         <RegistroServiceWorker />
       </body>
     </html>

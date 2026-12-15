@@ -4,6 +4,7 @@ import type { Turno } from "./nube";
 // contexto de 8192 tokens junto al prompt y los 512 tokens de salida, y la
 // nube nunca recibe más turnos de los que acepta.
 export const MAX_TURNOS = 40;
+export const MAX_CARACTERES_TURNO = 2000;
 export const MAX_CARACTERES_TOTAL = 12000;
 
 // Devuelve los turnos más recientes que caben en los topes, en el orden

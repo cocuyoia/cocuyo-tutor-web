@@ -3,17 +3,15 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { EstadoAula } from "@/lib/conteo/usar-conteos";
 import { Boton, Consejo, estilos } from "../_ui/ui";
+import { useIdioma } from "../_ui/idioma";
+import { AULA } from "./textos";
 import css from "./chat.module.css";
 
-const TEXTO_ESTADO: Record<EstadoAula, string | null> = {
-  sin_codigo: null,
-  sincronizando: null,
-  al_dia: null,
-  sin_conexion: "Sin conexión: tus avances se envían al aula cuando vuelva la red.",
-  error: "No se pudo enviar tus avances al aula; se reintenta más tarde.",
-  aula_no_existe: null,
-  tope_aula: "Tu aula llegó al tope de hoy.",
-  sin_guardar: "No se pudo guardar tu avance en este equipo.",
+const ESTADOS_CON_AVISO: Partial<Record<EstadoAula, keyof typeof AULA.es>> = {
+  sin_conexion: "sinConexion",
+  error: "error",
+  tope_aula: "tope",
+  sin_guardar: "sinGuardar",
 };
 
 type Props = {
@@ -27,6 +25,7 @@ type FalloFormulario = "formato" | "guardar" | null;
 
 // El aula recibe solo cuántos turnos hubo por día, nunca lo que se escribió.
 export default function Aula({ codigo, estado, tema, alElegir }: Props) {
+  const t = AULA[useIdioma()];
   const idCampo = useId();
   const [texto, setTexto] = useState("");
   const [fallo, setFallo] = useState<FalloFormulario>(null);
@@ -69,7 +68,8 @@ export default function Aula({ codigo, estado, tema, alElegir }: Props) {
     }
   }
 
-  const aviso = TEXTO_ESTADO[estado];
+  const clave = ESTADOS_CON_AVISO[estado];
+  const aviso = clave ? t[clave] : null;
   if (!formularioVisible && estado === "aula_no_existe") {
     return (
       <div id="aula" ref={ficha} data-estado={estado} className={css.errorAula}>
@@ -80,11 +80,11 @@ export default function Aula({ codigo, estado, tema, alElegir }: Props) {
             <path d="M12 7v6" />
             <path d="M12 16.5v.5" />
           </svg>
-          <h2 id={`${idCampo}-error`} className={css.tituloError}>No encontramos el aula {codigo}</h2>
-          <p className={estilos.secundario}>Revisa el código con tu profesor. Tiene 6 letras o números.</p>
-          <Boton onClick={() => cambiarVista(true)}>Escribir el código otra vez</Boton>
+          <h2 id={`${idCampo}-error`} className={css.tituloError}>{t.noExiste} {codigo}</h2>
+          <p className={estilos.secundario}>{t.revisa}</p>
+          <Boton onClick={() => cambiarVista(true)}>{t.otraVez}</Boton>
         </section>
-        <Consejo>Sin internet no podemos revisar el código. Puedes usar el tutor y tu progreso se envía después.</Consejo>
+        <Consejo>{t.consejo}</Consejo>
       </div>
     );
   }
@@ -92,8 +92,8 @@ export default function Aula({ codigo, estado, tema, alElegir }: Props) {
     return (
       <div id="aula" ref={ficha} data-estado={estado} className={css.ficha}>
         <p>
-          Aula {codigo}{tema ? ` · Tema: ${tema}` : ""}{" "}
-          <Boton variante="secundario" onClick={() => cambiarVista(true)}>Cambiar aula</Boton>
+          {t.aula} {codigo}{tema ? ` · ${t.tema}: ${tema}` : ""}{" "}
+          <Boton variante="secundario" onClick={() => cambiarVista(true)}>{t.cambiar}</Boton>
         </p>
         {aviso && <p role="status">{aviso}</p>}
       </div>
@@ -102,17 +102,17 @@ export default function Aula({ codigo, estado, tema, alElegir }: Props) {
   const idFallo = `${idCampo}-fallo`;
   return (
     <form id="aula" data-estado={estado} onSubmit={alEnviar} className={css.ficha}>
-      <label htmlFor={idCampo} className={estilos.etiqueta}>Código del aula</label>
+      <label htmlFor={idCampo} className={estilos.etiqueta}>{t.codigo}</label>
       <p id={`${idCampo}-ayuda`} className={`${estilos.etiqueta} ${estilos.secundario}`}>
-        Tu profesor te da el código. No necesitas cuenta ni correo.
+        {t.ayuda}
       </p>
       <input id={idCampo} ref={campo} value={texto} onChange={(e) => setTexto(e.target.value)} autoComplete="off"
         autoCapitalize="characters" maxLength={12} aria-invalid={fallo === "formato"}
         aria-describedby={fallo ? `${idCampo}-ayuda ${idFallo}` : `${idCampo}-ayuda`} className={css.campo} />
-      <Boton type="submit" disabled={enviando || texto.trim() === ""}>Unirme</Boton>
-      {codigo !== null && <Boton variante="secundario" onClick={() => cambiarVista(false)}>Cancelar</Boton>}
-      {fallo === "formato" && <p id={idFallo} role="alert">El código tiene 6 letras o números.</p>}
-      {fallo === "guardar" && <p id={idFallo} role="alert">No se pudo guardar el código en este equipo.</p>}
+      <Boton type="submit" disabled={enviando || texto.trim() === ""}>{t.unirme}</Boton>
+      {codigo !== null && <Boton variante="secundario" onClick={() => cambiarVista(false)}>{t.cancelar}</Boton>}
+      {fallo === "formato" && <p id={idFallo} role="alert">{t.formato}</p>}
+      {fallo === "guardar" && <p id={idFallo} role="alert">{t.guarda}</p>}
     </form>
   );
 }

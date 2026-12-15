@@ -46,7 +46,10 @@ function estadoDeError(error: unknown, desdeArchivo: boolean): Estado {
   let clase: ClaseError = "general";
   if (esErrorDeCuota(error)) clase = "espacio";
   else if (desdeArchivo && error instanceof ErrorModelo && CODIGOS_ARCHIVO.has(error.codigo)) clase = "archivo";
-  return { tipo: "error", clase, mensaje: mensajeDe(error) };
+  const codigo = error instanceof ErrorModelo && error.codigo === "nombre_distinto"
+    ? error.codigo
+    : undefined;
+  return { tipo: "error", clase, mensaje: mensajeDe(error), codigo };
 }
 
 type Guardado = { prompt: string; archivo: Blob | null; guardado: number };
@@ -60,7 +63,11 @@ async function comprobarGuardado(): Promise<Guardado> {
   const guardado = await almacen.tamaño();
   const marca = await almacen.leerMarca();
   const listo = estadoGuardado(marca, guardado, MODELO_ESPERADO) === "verificado";
-  return { prompt, guardado, archivo: listo ? await almacen.archivo() : null };
+  return {
+    prompt,
+    guardado: marca && marca.sha256 !== MODELO_ESPERADO.sha256 ? 0 : guardado,
+    archivo: listo ? await almacen.archivo() : null,
+  };
 }
 
 async function descargarModelo(señal: AbortSignal, alEstado: (e: Estado) => void): Promise<Blob> {
@@ -81,13 +88,10 @@ async function descargarModelo(señal: AbortSignal, alEstado: (e: Estado) => voi
   });
 }
 
-const AVISO_SOLO_SESION =
-  "No hay espacio para guardar el tutor en este equipo. Funciona ahora, pero al recargar tendrás que elegir el archivo otra vez.";
-
 async function prepararArchivoLocal(
   archivo: File,
   alEstado: (e: Estado) => void,
-): Promise<{ archivo: Blob; aviso: string | null }> {
+): Promise<{ archivo: Blob; aviso: "solo-sesion" | null }> {
   // Sin persistencia el navegador puede borrar la copia si falta espacio.
   await navigator.storage.persist();
   const resultado = await cargarArchivoLocal({
@@ -99,7 +103,7 @@ async function prepararArchivoLocal(
       else alEstado({ tipo: "copiando", bytes: evento.bytes });
     },
   });
-  const aviso = resultado.guardado === "solo-sesion" ? AVISO_SOLO_SESION : null;
+  const aviso = resultado.guardado === "solo-sesion" ? resultado.guardado : null;
   return { archivo: resultado.archivo, aviso };
 }
 
@@ -109,7 +113,7 @@ export default function Tutor() {
   const wllamaActual = useRef<Wllama | null>(null);
   const iniciado = useRef(false);
 
-  const cargar = useCallback(async (archivo: Blob, prompt: string, aviso: string | null = null) => {
+  const cargar = useCallback(async (archivo: Blob, prompt: string, aviso: "solo-sesion" | null = null) => {
     setEstado({ tipo: "cargando" });
     const inicio = performance.now();
     const wllama = await cargarWllama(archivo);
@@ -170,7 +174,6 @@ export default function Tutor() {
       alElegirArchivo={cargarDesdeArchivo}
       alPausar={() => descarga.current?.abort()}
       alReintentar={comprobar}
-      alIrAArchivo={() => setEstado({ tipo: "elegir-archivo" })}
     />
   );
 }

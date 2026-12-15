@@ -1,0 +1,118 @@
+.entrada {
+  display: grid;
+  justify-items: start;
+  gap: var(--cocuyo-espacio-e2);
+}
+
+.compacto {
+  margin-inline-start: auto;
+}
+
+.invitacion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cocuyo-espacio-e2);
+  min-height: 44px;
+  padding: var(--cocuyo-espacio-e2) var(--cocuyo-espacio-e3);
+  border: 1px solid var(--cocuyo-secundario);
+  border-radius: var(--cocuyo-radio-medio);
+  background: var(--cocuyo-superficie);
+  font-family: var(--cocuyo-familia-titulos), sans-serif;
+  font-size: var(--cocuyo-texto-etiqueta-tamano);
+  font-weight: 700;
+  color: var(--cocuyo-principal);
+  cursor: pointer;
+}
+
+.entrada .invitacion {
+  color: var(--cocuyo-luz-base);
+}
+
+.icono {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.valor,
+.panel p,
+.preparacion ol {
+  color: var(--cocuyo-secundario);
+}
+
+.dialogo {
+  width: min(calc(100% - 24px), 480px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  overflow: auto;
+  border: 1px solid var(--cocuyo-separador);
+  border-radius: var(--cocuyo-radio-grande);
+  background: var(--cocuyo-superficie);
+  color: var(--cocuyo-principal);
+  font-size: 16px;
+}
+
+.dialogo::backdrop {
+  background: color-mix(in srgb, var(--cocuyo-fondo) 86%, transparent);
+}
+
+.panel {
+  display: grid;
+  gap: var(--cocuyo-espacio-e3);
+  padding: clamp(16px, 5vw, 28px);
+}
+
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--cocuyo-espacio-e2);
+  color: var(--cocuyo-luz-base);
+  font-size: var(--cocuyo-texto-titulo-seccion-tamano);
+}
+
+.preparacion {
+  display: grid;
+  gap: var(--cocuyo-espacio-e2);
+  padding-top: var(--cocuyo-espacio-e3);
+  border-top: 1px solid var(--cocuyo-separador);
+}
+
+.preparacion h3 {
+  font-size: var(--cocuyo-texto-boton-tamano);
+}
+
+.preparacion ol {
+  padding-inline-start: var(--cocuyo-espacio-e6);
+}
+
+.preparacion li + li {
+  margin-top: var(--cocuyo-espacio-e1);
+}
+
+.cabecera {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--cocuyo-espacio-e2);
+}
+
+.cabecera form {
+  grid-area: 1 / 2;
+}
+
+.cabecera h2 {
+  grid-area: 1 / 1;
+}
+
+.cerrar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--cocuyo-secundario);
+  border-radius: var(--cocuyo-radio-medio);
+  background: var(--cocuyo-superficie);
+  color: var(--cocuyo-principal);
+  cursor: pointer;
+}
